@@ -41,6 +41,7 @@ import com.example.finanticaapp.components.AppBackground
 import com.example.finanticaapp.components.BankCard
 import com.example.finanticaapp.components.CardCredentials
 import com.example.finanticaapp.components.CardIndicators
+import com.example.finanticaapp.components.TrackingCard
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
 
@@ -121,6 +122,18 @@ fun HomeScreen(navController: NavHostController) {
                 selectedIndex = selectedCardIndex,
                 onIndicatorClick = { selectedCardIndex = it }
             )
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TrackingCard(
+                    modifier = Modifier.weight(1f),
+                    navController = navController
+                )
+                TrackingCard(modifier = Modifier.weight(1f),
+                    navController = navController)
+            }
         }
 
     }
