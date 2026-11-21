@@ -1,5 +1,8 @@
 package com.example.finanticaapp.screens.home
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,22 +11,50 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import com.example.finanticaapp.R
 import com.example.finanticaapp.components.AppBackground
+import com.example.finanticaapp.components.BankCard
+import com.example.finanticaapp.components.CardCredentials
+import com.example.finanticaapp.components.CardIndicators
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
 
 @Composable
 fun HomeScreen(navController: NavHostController) {
+    var isBalanceVisible by remember { mutableStateOf(true) }
+    var selectedCardIndex by remember { mutableIntStateOf(0) }
+    val balanceGradient = Brush.horizontalGradient(
+        colors = listOf(
+            Color(0xFFB191E7),
+            Color(0xFFA1E7D8),
+            Color(0xFF7CECC5)
+        )
+    )
     AppBackground {
         Column(
             modifier = Modifier
@@ -50,10 +81,52 @@ fun HomeScreen(navController: NavHostController) {
 
                 ) {
                 Text(text = "TOTAL BALANCE",
-                fontSize = 16.sp,
+                fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color.Gray)
+
+                IconButton(onClick = { isBalanceVisible = !isBalanceVisible  }) {
+                    Icon(
+                        painter = painterResource(R.drawable.view),
+                        contentDescription = "Toggle balance visibility",
+                        tint = Color.Gray,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
             }
+
+            Text(
+                text = if (isBalanceVisible) "$12,450.00" else "****",
+                style = TextStyle(
+                    brush = balanceGradient
+                ) ,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+
+            BankCard(credentials = CardCredentials(
+                cardHolderName = "Max K.",
+                cardNumber = "* 8842",
+                debitOrCredit = "Platinum debit",
+                bankingName = "aura"
+            ))
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            CardIndicators(
+                totalCount = 3,
+                selectedIndex = selectedCardIndex,
+                onIndicatorClick = { selectedCardIndex = it }
+            )
         }
+
     }
+}
+@Preview()
+@Composable
+fun HomePreview(){
+    HomeScreen(navController = rememberNavController())
 }
