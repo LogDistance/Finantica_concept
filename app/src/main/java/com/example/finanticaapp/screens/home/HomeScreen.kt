@@ -1,8 +1,5 @@
 package com.example.finanticaapp.screens.home
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,10 +10,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,11 +41,13 @@ import com.example.finanticaapp.components.CardIndicators
 import com.example.finanticaapp.components.TrackingCard
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
+import com.example.finanticaapp.naviagtion.Routes
 
 @Composable
 fun HomeScreen(navController: NavHostController) {
     var isBalanceVisible by remember { mutableStateOf(true) }
     var selectedCardIndex by remember { mutableIntStateOf(0) }
+
     val balanceGradient = Brush.horizontalGradient(
         colors = listOf(
             Color(0xFFB191E7),
@@ -56,11 +55,13 @@ fun HomeScreen(navController: NavHostController) {
             Color(0xFF7CECC5)
         )
     )
+
     AppBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
         ) {
             UserHeader(
                 userInfo = UserInfo(
@@ -75,18 +76,21 @@ fun HomeScreen(navController: NavHostController) {
             Spacer(modifier = Modifier.height(22.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
-
-                ) {
-                Text(text = "TOTAL BALANCE",
-                fontSize = 12.sp,
+            ) {
+                Text(
+                    text = "TOTAL BALANCE",
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.Gray)
+                    color = Color.Gray,
+                    letterSpacing = 0.5.sp
+                )
 
-                IconButton(onClick = { isBalanceVisible = !isBalanceVisible  }) {
+                IconButton(onClick = { isBalanceVisible = !isBalanceVisible }) {
                     Icon(
                         painter = painterResource(R.drawable.view),
                         contentDescription = "Toggle balance visibility",
@@ -98,22 +102,22 @@ fun HomeScreen(navController: NavHostController) {
 
             Text(
                 text = if (isBalanceVisible) "$12,450.00" else "****",
-                style = TextStyle(
-                    brush = balanceGradient
-                ) ,
+                style = TextStyle(brush = balanceGradient),
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
+
             Spacer(modifier = Modifier.height(12.dp))
 
-
-            BankCard(credentials = CardCredentials(
-                cardHolderName = "Max K.",
-                cardNumber = "* 8842",
-                debitOrCredit = "Platinum debit",
-                bankingName = "aura"
-            ))
+            BankCard(
+                credentials = CardCredentials(
+                    cardHolderName = "Max K.",
+                    cardNumber = "* 8842",
+                    debitOrCredit = "Platinum debit",
+                    bankingName = "aura"
+                )
+            )
 
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -122,24 +126,33 @@ fun HomeScreen(navController: NavHostController) {
                 selectedIndex = selectedCardIndex,
                 onIndicatorClick = { selectedCardIndex = it }
             )
+
             Spacer(modifier = Modifier.height(16.dp))
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 TrackingCard(
                     modifier = Modifier.weight(1f),
-                    navController = navController
+                    onSeeAllClick = { navController.navigate(Routes.TRANSACTION) }
                 )
-                TrackingCard(modifier = Modifier.weight(1f),
-                    navController = navController)
+                TrackingCard(
+                    modifier = Modifier.weight(1f),
+                    onSeeAllClick = { navController.navigate(Routes.TRANSACTION) }
+                )
             }
-        }
 
+            // Отступ снизу, чтобы плавающий BottomBar не перекрывал контент
+            Spacer(modifier = Modifier.height(100.dp))
+        }
     }
 }
-@Preview()
+
+@Preview(showBackground = true)
 @Composable
-fun HomePreview(){
+fun HomePreview() {
     HomeScreen(navController = rememberNavController())
 }
