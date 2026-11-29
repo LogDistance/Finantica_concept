@@ -38,6 +38,7 @@ import com.example.finanticaapp.components.AppBackground
 import com.example.finanticaapp.components.BankCard
 import com.example.finanticaapp.components.CardCredentials
 import com.example.finanticaapp.components.CardIndicators
+import com.example.finanticaapp.components.SavingsCard
 import com.example.finanticaapp.components.TrackingCard
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
@@ -139,14 +140,33 @@ fun HomeScreen(navController: NavHostController) {
                     modifier = Modifier.weight(1f),
                     onSeeAllClick = { navController.navigate(Routes.TRANSACTION) }
                 )
-                TrackingCard(
-                    modifier = Modifier.weight(1f),
-                    onSeeAllClick = { navController.navigate(Routes.TRANSACTION) }
+                SavingsCard(
+                    modifier = Modifier.weight(1f)
                 )
             }
 
             // Отступ снизу, чтобы плавающий BottomBar не перекрывал контент
-            Spacer(modifier = Modifier.height(100.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp ),
+
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("UPCOMING BILLS",
+                        fontSize = 11.sp,
+                    color = Color(0xFF7A7E8D),
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.5.sp)
+
+                Text("View All",
+                    fontSize = 11.sp,
+                    color = Color(0xFF03D28A),
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.5.sp)
+            }
+
         }
     }
 }

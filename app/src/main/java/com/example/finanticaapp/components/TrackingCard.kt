@@ -48,9 +48,8 @@ data class OperationItem(
     val iconBg: Color
 )
 
-/**
- * Карточка ALL OPERATIONS в стиле макета
- */
+
+ 
 @Composable
 fun TrackingCard(
     modifier: Modifier = Modifier,
