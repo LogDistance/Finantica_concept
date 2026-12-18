@@ -6,4 +6,5 @@ object Routes {
     const val SETTINGS = "settings"
     const val CARD = "card"
     const val TRANSACTION = "transaction"
+    const val ALL_BILLS = "all_bills"
 }

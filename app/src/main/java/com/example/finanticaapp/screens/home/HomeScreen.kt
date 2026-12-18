@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +39,8 @@ import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.R
 import com.example.finanticaapp.components.AppBackground
 import com.example.finanticaapp.components.BankCard
+import com.example.finanticaapp.components.BillCard
+import com.example.finanticaapp.components.BillItem
 import com.example.finanticaapp.components.CardCredentials
 import com.example.finanticaapp.components.CardIndicators
 import com.example.finanticaapp.components.SavingsCard
@@ -48,6 +53,28 @@ import com.example.finanticaapp.naviagtion.Routes
 fun HomeScreen(navController: NavHostController) {
     var isBalanceVisible by remember { mutableStateOf(true) }
     var selectedCardIndex by remember { mutableIntStateOf(0) }
+    val bills = remember {
+        mutableStateListOf(
+            BillItem(
+                title = "Rent",
+                dueDate = "NOV 01",
+                amount = "$1,200.00",
+                iconRes = R.drawable.house,
+                iconTint = Color(0xFFB48EFA),
+                iconBg = Color(0xFF261D3B),
+                isAutoPay = true
+            ),
+            BillItem(
+                title = "Wi-Fi",
+                dueDate = "NOV 03",
+                amount = "$55.00",
+                iconVector = Icons.Default.Wifi,
+                iconTint = Color(0xFF03D68C),
+                iconBg = Color(0xFF0F2D27),
+                isAutoPay = false
+            )
+        )
+    }
 
     val balanceGradient = Brush.horizontalGradient(
         colors = listOf(
@@ -145,27 +172,53 @@ fun HomeScreen(navController: NavHostController) {
                 )
             }
 
-            // Отступ снизу, чтобы плавающий BottomBar не перекрывал контент
             Spacer(modifier = Modifier.height(16.dp))
 
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp ),
-
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("UPCOMING BILLS",
-                        fontSize = 11.sp,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "UPCOMING BILLS",
+                    fontSize = 11.sp,
                     color = Color(0xFF7A7E8D),
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.5.sp)
+                    letterSpacing = 0.5.sp
+                )
 
-                Text("View All",
+                Text(
+                    text = "View All",
                     fontSize = 11.sp,
                     color = Color(0xFF03D28A),
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.5.sp)
+                    letterSpacing = 0.5.sp
+                )
             }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                bills.forEachIndexed { index, bill ->
+                    BillCard(
+                        bill = bill,
+                        onAutoPayToggle = { enabled ->
+                            bills[index] = bill.copy(isAutoPay = enabled)
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            // Отступ снизу, чтобы плавающий BottomBar не перекрывал карточки счетов
+            Spacer(modifier = Modifier.height(110.dp))
 
         }
     }
