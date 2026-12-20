@@ -7,4 +7,6 @@ object Routes {
     const val CARD = "card"
     const val TRANSACTION = "transaction"
     const val ALL_BILLS = "all_bills"
+
+    const val ADD_CARD_SCREEN = "add_card_screen"
 }

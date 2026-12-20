@@ -38,12 +38,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.R
 import com.example.finanticaapp.components.AppBackground
-import com.example.finanticaapp.components.BankCard
 import com.example.finanticaapp.components.BillCard
 import com.example.finanticaapp.components.BillItem
 import com.example.finanticaapp.components.CardCredentials
 import com.example.finanticaapp.components.CardIndicators
 import com.example.finanticaapp.components.SavingsCard
+import com.example.finanticaapp.components.SwipeableBankCards
 import com.example.finanticaapp.components.TrackingCard
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
@@ -53,6 +53,34 @@ import com.example.finanticaapp.naviagtion.Routes
 fun HomeScreen(navController: NavHostController) {
     var isBalanceVisible by remember { mutableStateOf(true) }
     var selectedCardIndex by remember { mutableIntStateOf(0) }
+    val cards = remember {
+        listOf(
+            CardCredentials(
+                cardHolderName = "Max K.",
+                cardNumber = "* 8842",
+                debitOrCredit = "Platinum debit",
+                bankingName = "aura"
+            ),
+            CardCredentials(
+                cardHolderName = "Max K.",
+                cardNumber = "* 4419",
+                debitOrCredit = "Black credit",
+                bankingName = "aura",
+                gradientColors = listOf(Color(0xFF282545), Color(0xFF1D1F33), Color(0xFF5D3FD3)),
+                textColor = Color.White,
+                networkColor = Color(0xFFC4B5FD)
+            ),
+            CardCredentials(
+                cardHolderName = "Max K.",
+                cardNumber = "* 1094",
+                debitOrCredit = "Virtual savings",
+                bankingName = "aura",
+                gradientColors = listOf(Color(0xFF0D3B36), Color(0xFF0F594F), Color(0xFF03D68C)),
+                textColor = Color.White,
+                networkColor = Color(0xFFB2F0D9)
+            )
+        )
+    }
     val bills = remember {
         mutableStateListOf(
             BillItem(
@@ -138,19 +166,16 @@ fun HomeScreen(navController: NavHostController) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            BankCard(
-                credentials = CardCredentials(
-                    cardHolderName = "Max K.",
-                    cardNumber = "* 8842",
-                    debitOrCredit = "Platinum debit",
-                    bankingName = "aura"
-                )
+            SwipeableBankCards(
+                cards = cards,
+                selectedIndex = selectedCardIndex,
+                onSelectedIndexChange = { selectedCardIndex = it }
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             CardIndicators(
-                totalCount = 3,
+                totalCount = cards.size,
                 selectedIndex = selectedCardIndex,
                 onIndicatorClick = { selectedCardIndex = it }
             )
