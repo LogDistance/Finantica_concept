@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.components.AppBackground
+import com.example.finanticaapp.naviagtion.safePopBackStack
 
 @Composable
 fun TransactionScreen(navController: NavHostController) {
@@ -36,7 +37,7 @@ fun TransactionScreen(navController: NavHostController) {
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { navController.popBackStack() }) {
+                IconButton(onClick = { navController.safePopBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",

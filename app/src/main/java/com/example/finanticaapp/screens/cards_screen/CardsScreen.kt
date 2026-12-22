@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,9 +49,12 @@ import com.example.finanticaapp.components.CardIndicator
 import com.example.finanticaapp.components.CardIndicators
 import com.example.finanticaapp.components.CardOptions
 import com.example.finanticaapp.components.CardSettingsItem
+import com.example.finanticaapp.components.LimitCardData
+import com.example.finanticaapp.components.MonthlyLimitCard
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
 import com.example.finanticaapp.naviagtion.Routes
+import com.example.finanticaapp.naviagtion.navigateSingleTop
 
 @Composable
 fun CardsScreen(navController: NavHostController) {
@@ -59,18 +63,25 @@ fun CardsScreen(navController: NavHostController) {
         val selectedIconColor = Color(0xFF03D68C)       // Неоново-мятный акцент
         val selectedPillColor = Color(0xFF0F282A)
 
+        var isFrozen by remember { mutableStateOf(false) }
+        var showDetails by remember { mutableStateOf(false) }
+        var settingsOn by remember { mutableStateOf(false) }
+        var moreExpand by remember { mutableStateOf(false) }
+
         val items = listOf(CardSettingsItem(
-                label = "Freeze card",
+                label = if (isFrozen) "Unfreeze" else "Freeze card",
+            isActive = isFrozen, onClick = {isFrozen =!isFrozen},
                 icon = painterResource(R.drawable.snowflake)), CardSettingsItem(
                 label = "Show details",
                 icon = painterResource(R.drawable.scanface),
-                isActive = true), CardSettingsItem(
+                isActive = showDetails, onClick = {showDetails = !showDetails}), CardSettingsItem(
                 label = "Settings",
-                icon = painterResource(R.drawable.settings2)), CardSettingsItem(
+                icon = painterResource(R.drawable.settings2),isActive = settingsOn, onClick = {settingsOn = !settingsOn}), CardSettingsItem(
                 label = "More",
-                icon = painterResource(R.drawable.ellipsis)
+                icon = painterResource(R.drawable.ellipsis),isActive = moreExpand, onClick = {moreExpand = !moreExpand}
             )
         )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -113,7 +124,7 @@ fun CardsScreen(navController: NavHostController) {
 
                 ){
                     IconButton(
-                        onClick = { navController.navigate(Routes.ADD_CARD_SCREEN) }
+                        onClick = { navController.navigateSingleTop(Routes.ADD_CARD_SCREEN) }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
@@ -143,15 +154,15 @@ fun CardsScreen(navController: NavHostController) {
                 Box(
                     modifier = Modifier
                         .clip(shape = CircleShape)
-                        .background(selectedIconColor)
+                        .background(if (isFrozen) Color.Gray else selectedIconColor)
                         .size(8.dp)
                 ){}
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Card is active",
+                    text = if (isFrozen)"Card is frozen" else "Card is active",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Normal,
-                    color = selectedIconColor,
+                    color = if (isFrozen) Color.Gray else selectedIconColor,
                     letterSpacing = 0.5.sp
 
                 )
@@ -162,6 +173,37 @@ fun CardsScreen(navController: NavHostController) {
             CardOptions(
                 items = items
             )
+            Spacer(modifier = Modifier.height(12.dp))
+            MonthlyLimitCard(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                cardLimit = LimitCardData(
+                    availableCash = 5000,
+                    spentCash = 1400,
+                    availablePercentage = 0.73f,
+                    availableUntilText = "Available until 31 Dec"
+                )
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "YOU ARE IN CONTROL",
+                    color = Color(0xFF7A7E8D),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.5.sp
+
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+
+
 
 
 

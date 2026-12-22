@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +49,7 @@ import com.example.finanticaapp.components.TrackingCard
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
 import com.example.finanticaapp.naviagtion.Routes
+import com.example.finanticaapp.naviagtion.navigateSingleTop
 
 @Composable
 fun HomeScreen(navController: NavHostController) {
@@ -190,7 +192,7 @@ fun HomeScreen(navController: NavHostController) {
             ) {
                 TrackingCard(
                     modifier = Modifier.weight(1f),
-                    onSeeAllClick = { navController.navigate(Routes.TRANSACTION) }
+                    onSeeAllClick = { navController.navigateSingleTop(Routes.TRANSACTION) }
                 )
                 SavingsCard(
                     modifier = Modifier.weight(1f)
@@ -214,13 +216,15 @@ fun HomeScreen(navController: NavHostController) {
                     letterSpacing = 0.5.sp
                 )
 
-                Text(
-                    text = "View All",
-                    fontSize = 11.sp,
-                    color = Color(0xFF03D28A),
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.5.sp
-                )
+                TextButton(onClick = { navController.navigateSingleTop(Routes.ALL_BILLS) }) {
+                    Text(
+                        text = "View All",
+                        fontSize = 11.sp,
+                        color = Color(0xFF03D28A),
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.5.sp
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(10.dp))

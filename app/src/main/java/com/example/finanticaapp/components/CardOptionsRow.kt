@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finanticaapp.R
+import kotlinx.coroutines.NonCancellable.isActive
 
 private val ActionBtnBg = Color(0xFF131318)
 private val ActionBtnBorder = Color(0xFF202024)
@@ -95,7 +96,7 @@ fun CardOptions(
 
                 Text(
                     text = item.label,
-                    color = ActionLabelColor,
+                    color = if (item.isActive) ActionActiveIcon else ActionLabelColor,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,

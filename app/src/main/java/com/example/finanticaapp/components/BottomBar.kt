@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.R
@@ -100,9 +101,9 @@ fun BottomBar(navController: NavController) {
                             interactionSource = interactionSource,
                             indication = null // Без стандартного серого блика
                         ) {
-                            if (currentRoute != item.route) {
+                            if (navController.currentDestination?.route != item.route) {
                                 navController.navigate(item.route) {
-                                    popUpTo(Routes.HOME) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
                                     }
                                     launchSingleTop = true
