@@ -154,7 +154,7 @@ private fun OperationRow(item: OperationItem) {
             Box(
                 modifier = Modifier
                     .size(32.dp)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(24.dp))
                     .background(item.iconBg),
                 contentAlignment = Alignment.Center
             ) {

@@ -9,4 +9,5 @@ object Routes {
     const val ALL_BILLS = "all_bills"
 
     const val ADD_CARD_SCREEN = "add_card_screen"
+    const val SECURITY_PIN = "security_pin"
 }

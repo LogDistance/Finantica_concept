@@ -1,7 +1,12 @@
 package com.example.finanticaapp.screens.cards_screen
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,6 +56,7 @@ import com.example.finanticaapp.components.CardOptions
 import com.example.finanticaapp.components.CardSettingsItem
 import com.example.finanticaapp.components.LimitCardData
 import com.example.finanticaapp.components.MonthlyLimitCard
+import com.example.finanticaapp.components.SecurityCard
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
 import com.example.finanticaapp.naviagtion.Routes
@@ -67,6 +73,7 @@ fun CardsScreen(navController: NavHostController) {
         var showDetails by remember { mutableStateOf(false) }
         var settingsOn by remember { mutableStateOf(false) }
         var moreExpand by remember { mutableStateOf(false) }
+        var onlinePaymentsEnabled by remember { mutableStateOf(true) }
 
         val items = listOf(CardSettingsItem(
                 label = if (isFrozen) "Unfreeze" else "Freeze card",
@@ -114,26 +121,36 @@ fun CardsScreen(navController: NavHostController) {
 
                 )
 
+                val addCardInteraction = remember { MutableInteractionSource() }
+                val isAddCardPressed by addCardInteraction.collectIsPressedAsState()
+                val addCardScale by animateFloatAsState(
+                    targetValue = if (isAddCardPressed) 0.92f else 1f,
+                    animationSpec = tween(120),
+                    label = "addCardScale"
+                )
+
                 Box(
                     modifier = Modifier
                         .size(48.dp)
+                        .graphicsLayer {
+                            scaleX = addCardScale
+                            scaleY = addCardScale
+                        }
                         .clip(shape = CircleShape)
                         .background(selectedPillColor)
                         .border(width = 1.dp, color = selectedIconColor, shape = CircleShape)
-
-
-                ){
-                    IconButton(
-                        onClick = { navController.navigateSingleTop(Routes.ADD_CARD_SCREEN) }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Add Card",
-                            tint = selectedIconColor,
-                            modifier = Modifier.size(24.dp)
-
-                        )
-                    }
+                        .clickable(
+                            interactionSource = addCardInteraction,
+                            indication = null
+                        ) { navController.navigateSingleTop(Routes.ADD_CARD_SCREEN) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Add Card",
+                        tint = selectedIconColor,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -203,9 +220,14 @@ fun CardsScreen(navController: NavHostController) {
             }
             Spacer(modifier = Modifier.height(12.dp))
 
+            SecurityCard(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                onlinePaymentsEnabled = onlinePaymentsEnabled,
+                onOnlinePaymentsToggle = { onlinePaymentsEnabled = it },
+                onSecurityPinClick = { navController.navigateSingleTop(Routes.SECURITY_PIN) }
+            )
 
-
-
+            Spacer(modifier = Modifier.height(110.dp))
 
 
         }

@@ -17,6 +17,7 @@ import com.example.finanticaapp.screens.all_bills.AllBillsScreen
 import com.example.finanticaapp.screens.analytics.AnalyticsScreen
 import com.example.finanticaapp.screens.cards_screen.CardsScreen
 import com.example.finanticaapp.screens.home.HomeScreen
+import com.example.finanticaapp.screens.security_pin.SecurityPinScreen
 import com.example.finanticaapp.screens.settings.SettingsScreen
 
 private val topLevelRoutes = setOf(
@@ -106,5 +107,6 @@ fun AppNavigation(
         composable(Routes.SETTINGS) { SettingsScreen(navController) }
         composable(Routes.ALL_BILLS) { AllBillsScreen(navController) }
         composable(Routes.ADD_CARD_SCREEN) { AddCards(navController) }
+        composable(Routes.SECURITY_PIN) { SecurityPinScreen(navController) }
     }
 }

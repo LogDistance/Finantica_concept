@@ -1,8 +1,13 @@
 package com.example.finanticaapp.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,21 +18,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AcUnit
-import androidx.compose.material.icons.filled.Mood
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,7 +38,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finanticaapp.R
-import kotlinx.coroutines.NonCancellable.isActive
 
 private val ActionBtnBg = Color(0xFF131318)
 private val ActionBtnBorder = Color(0xFF202024)
@@ -71,6 +73,35 @@ fun CardOptions(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         items.forEach { item ->
+            val interactionSource = remember { MutableInteractionSource() }
+            val isPressed by interactionSource.collectIsPressedAsState()
+
+            val pressScale by animateFloatAsState(
+                targetValue = if (isPressed) 0.92f else 1f,
+                animationSpec = tween(120),
+                label = "optionScale"
+            )
+            val bgColor by animateColorAsState(
+                targetValue = item.iconBgColor,
+                animationSpec = tween(180),
+                label = "optionBg"
+            )
+            val borderColor by animateColorAsState(
+                targetValue = item.borderColor,
+                animationSpec = tween(180),
+                label = "optionBorder"
+            )
+            val iconColor by animateColorAsState(
+                targetValue = item.iconColor,
+                animationSpec = tween(180),
+                label = "optionIcon"
+            )
+            val labelColor by animateColorAsState(
+                targetValue = if (item.isActive) ActionActiveIcon else ActionLabelColor,
+                animationSpec = tween(180),
+                label = "optionLabel"
+            )
+
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -78,16 +109,23 @@ fun CardOptions(
                 Box(
                     modifier = Modifier
                         .size(62.dp)
+                        .graphicsLayer {
+                            scaleX = pressScale
+                            scaleY = pressScale
+                        }
                         .clip(buttonShape)
-                        .background(item.iconBgColor)
-                        .border(1.dp, item.borderColor, buttonShape)
-                        .clickable { item.onClick() },
+                        .background(bgColor)
+                        .border(1.dp, borderColor, buttonShape)
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = null // Убирает пиксельный sparkle-ripple Android на темном фоне
+                        ) { item.onClick() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = item.icon,
                         contentDescription = item.label,
-                        tint = item.iconColor,
+                        tint = iconColor,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -96,7 +134,7 @@ fun CardOptions(
 
                 Text(
                     text = item.label,
-                    color = if (item.isActive) ActionActiveIcon else ActionLabelColor,
+                    color = labelColor,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
@@ -110,6 +148,8 @@ fun CardOptions(
 @Preview(showBackground = true, backgroundColor = 0xFF0A0A11)
 @Composable
 fun RowShowcase() {
+    var showDetails by remember { mutableStateOf(true) }
+
     val items = listOf(
         CardSettingsItem(
             label = "Freeze card",
@@ -118,7 +158,8 @@ fun RowShowcase() {
         CardSettingsItem(
             label = "Show details",
             icon = painterResource(R.drawable.scanface),
-            isActive = true
+            isActive = showDetails,
+            onClick = { showDetails = !showDetails }
         ),
         CardSettingsItem(
             label = "Settings",
