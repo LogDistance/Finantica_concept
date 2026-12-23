@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,7 +57,8 @@ fun UserHeader(
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
     onSearchClick: () -> Unit = {},
-    onNotificationClick: () -> Unit = {}
+    onNotificationClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {}
 ) {
     val profileInteraction = remember { MutableInteractionSource() }
 
@@ -102,30 +105,43 @@ fun UserHeader(
             )
         }
 
-        // Правая часть: Поиск и Уведомления
+        // Правая часть: Поиск, Уведомления и Настройки
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            HeaderIconButton(
-                iconRes = R.drawable.search,
-                contentDescription = "Search",
-                onClick = onSearchClick
-            )
-            HeaderIconButton(
-                iconRes = R.drawable.notification_bell,
-                contentDescription = "Notifications",
-                onClick = onNotificationClick
-            )
+            HeaderIconButton(onClick = onSearchClick) {
+                Icon(
+                    painter = painterResource(R.drawable.search),
+                    contentDescription = "Search",
+                    tint = Color(0xFFB4B6BC),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            HeaderIconButton(onClick = onNotificationClick) {
+                Icon(
+                    painter = painterResource(R.drawable.notification_bell),
+                    contentDescription = "Notifications",
+                    tint = Color(0xFFB4B6BC),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            HeaderIconButton(onClick = onSettingsClick) {
+                Icon(
+                    imageVector = Icons.Outlined.Settings,
+                    contentDescription = "Settings",
+                    tint = Color(0xFFB4B6BC),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun HeaderIconButton(
-    iconRes: Int,
-    contentDescription: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -142,7 +158,7 @@ private fun HeaderIconButton(
 
     Box(
         modifier = Modifier
-            .size(42.dp)
+            .size(40.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -155,12 +171,7 @@ private fun HeaderIconButton(
             ) { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = contentDescription,
-            tint = Color(0xFFB4B6BC),
-            modifier = Modifier.size(22.dp)
-        )
+        content()
     }
 }
 

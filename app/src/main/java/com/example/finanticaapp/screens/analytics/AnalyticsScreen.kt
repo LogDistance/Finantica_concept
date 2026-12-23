@@ -44,7 +44,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.components.AnalyticsPeriod
 import com.example.finanticaapp.components.AppBackground
+import com.example.finanticaapp.components.Budget
+import com.example.finanticaapp.components.BudgetCard
 import com.example.finanticaapp.components.DatepickerRow
+import com.example.finanticaapp.components.TotalSpentCard
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
 
@@ -131,16 +134,18 @@ fun AnalyticsScreen(navController: NavHostController) {
                     onPeriodSelected = { selectedPeriod = it },
                     modifier = Modifier.width(140.dp))
                 }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            BudgetCard(budget = Budget(5400.00, 2480, 7880))
+
+            Spacer(modifier = Modifier.height(16.dp))
+            TotalSpentCard(modifier = Modifier.padding(horizontal = 16.dp))
 
 
-
-
-
-
-            }
 
 
         }
+    }
     }
 
 
