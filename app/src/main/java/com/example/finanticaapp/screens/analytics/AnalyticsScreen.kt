@@ -20,10 +20,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cached
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,15 +42,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.example.finanticaapp.components.AnalyticsPeriod
 import com.example.finanticaapp.components.AppBackground
+import com.example.finanticaapp.components.DatepickerRow
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
 
 @Composable
 fun AnalyticsScreen(navController: NavHostController) {
     AppBackground {
+        var selectedPeriod by remember { mutableStateOf(AnalyticsPeriod.MONTH) }
         val selectedIconColor = Color(0xFF03D68C)       // Неоново-мятный акцент
         val selectedPillColor = Color(0xFF0F282A)
+        val iconColor = Color(0xFFA78BFA)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -98,9 +109,40 @@ fun AnalyticsScreen(navController: NavHostController) {
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(22.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                    Icon(imageVector = Icons.Outlined.CalendarMonth, contentDescription = "",
+                        modifier = Modifier.size(24.dp),
+                        tint = iconColor)
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text("December 2026",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.Gray)
+                Spacer(modifier = Modifier.width(120.dp))
+
+                DatepickerRow(selectedPeriod = selectedPeriod,
+                    onPeriodSelected = { selectedPeriod = it },
+                    modifier = Modifier.width(140.dp))
+                }
+
+
+
+
+
+
+            }
+
+
         }
     }
-}
+
 
 @Preview(showBackground = true)
 @Composable
