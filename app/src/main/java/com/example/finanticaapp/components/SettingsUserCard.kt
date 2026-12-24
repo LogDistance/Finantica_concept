@@ -74,7 +74,6 @@ fun SettingsUserCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
             .clip(cardShape)
             .background(containerColor)
             .border(width = 1.dp, color = CardBorder, shape = cardShape)
@@ -146,7 +145,7 @@ fun ShowCard() {
     Box(
         modifier = Modifier
             .background(Color(0xFF0F131D))
-            .padding(vertical = 16.dp)
+            .padding(16.dp)
     ) {
         SettingsUserCard(initials = UserInitials("MK", "Max K."))
     }
