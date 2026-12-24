@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.R
+import com.example.finanticaapp.naviagtion.Routes
 
 data class UserInfo(
     val userInitials: String,
@@ -54,11 +55,18 @@ private val avatarGradient = Brush.linearGradient(
 @Composable
 fun UserHeader(
     userInfo: UserInfo,
+    navController: NavController,
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
     onSearchClick: () -> Unit = {},
     onNotificationClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {
+        if (navController.currentDestination?.route != Routes.SETTINGS) {
+            navController.navigate(Routes.SETTINGS) {
+                launchSingleTop = true
+            }
+        }
+    }
 ) {
     val profileInteraction = remember { MutableInteractionSource() }
 
@@ -128,7 +136,7 @@ fun UserHeader(
             }
             HeaderIconButton(onClick = onSettingsClick) {
                 Icon(
-                    imageVector = Icons.Outlined.Settings,
+                    painter = painterResource(R.drawable.settings_icon),
                     contentDescription = "Settings",
                     tint = Color(0xFFB4B6BC),
                     modifier = Modifier.size(22.dp)
@@ -179,6 +187,7 @@ private fun HeaderIconButton(
 @Composable
 fun UserHeaderPreview() {
     UserHeader(
+        navController = rememberNavController(),
         userInfo = UserInfo(
             userInitials = "MK",
             fullName = "Max K."

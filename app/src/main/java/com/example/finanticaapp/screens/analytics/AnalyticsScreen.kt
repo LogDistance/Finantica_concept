@@ -68,6 +68,7 @@ fun AnalyticsScreen(navController: NavHostController) {
                     userInitials = "MK",
                     fullName = "Max K."
                 ),
+                navController = navController,
                 onProfileClick = { },
                 onSearchClick = { },
                 onNotificationClick = { }
