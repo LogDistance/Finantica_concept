@@ -1,6 +1,5 @@
 package com.example.finanticaapp.screens.analytics
 
-import android.R.attr.fontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -22,8 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cached
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,19 +46,25 @@ import com.example.finanticaapp.components.DatepickerRow
 import com.example.finanticaapp.components.TotalSpentCard
 import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
 
 @Composable
 fun AnalyticsScreen(navController: NavHostController) {
     AppBackground {
+        val colors = AppTheme.colors
+        val strings = AppLocalization.strings
         var selectedPeriod by remember { mutableStateOf(AnalyticsPeriod.MONTH) }
-        val selectedIconColor = Color(0xFF03D68C)       // Неоново-мятный акцент
-        val selectedPillColor = Color(0xFF0F282A)
-        val iconColor = Color(0xFFA78BFA)
+        val selectedIconColor = colors.accentPrimary
+        val selectedPillColor = colors.accentPrimarySurface
+        val iconColor = colors.accentSecondary
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .verticalScroll(rememberScrollState())) {
+                .verticalScroll(rememberScrollState())
+        ) {
             UserHeader(
                 userInfo = UserInfo(
                     userInitials = "MK",
@@ -80,35 +82,40 @@ fun AnalyticsScreen(navController: NavHostController) {
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
-            ){
+            ) {
                 Text(
-                    text = "Analytics",
+                    text = strings.analyticsTitle,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
-                    letterSpacing = 0.5.sp)
-                Box(modifier = Modifier
-                    .width(150.dp)
-                    .size(40.dp)
-                    .clip(shape = RoundedCornerShape(24.dp))
-                    .border(width = 1.dp, color = selectedIconColor, shape = RoundedCornerShape(24.dp))
-                    .background(selectedPillColor)
-                    ){
+                    color = colors.textPrimary,
+                    letterSpacing = 0.5.sp
+                )
+                Box(
+                    modifier = Modifier
+                        .height(40.dp)
+                        .clip(shape = RoundedCornerShape(24.dp))
+                        .border(
+                            width = 1.dp,
+                            color = colors.accentPrimaryBorder,
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                        .background(selectedPillColor)
+                ) {
                     TextButton(
                         onClick = { /* TODO: Handle export */ }
-
                     ) {
                         Text(
-                            text = "Export to CSV",
+                            text = strings.exportToCsvUpper,
                             color = selectedIconColor,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Icon(
                             imageVector = Icons.Filled.Cached,
                             contentDescription = "Export icon",
-                            tint = selectedIconColor
+                            tint = selectedIconColor,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -118,23 +125,35 @@ fun AnalyticsScreen(navController: NavHostController) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                    Icon(imageVector = Icons.Outlined.CalendarMonth, contentDescription = "",
-                        modifier = Modifier.size(24.dp),
-                        tint = iconColor)
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text("December 2026",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.Gray)
-                Spacer(modifier = Modifier.width(120.dp))
-
-                DatepickerRow(selectedPeriod = selectedPeriod,
-                    onPeriodSelected = { selectedPeriod = it },
-                    modifier = Modifier.width(140.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Outlined.CalendarMonth,
+                        contentDescription = "Calendar",
+                        modifier = Modifier.size(20.dp),
+                        tint = iconColor
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = when (selectedPeriod) {
+                            AnalyticsPeriod.WEEK -> strings.periodWeekRange
+                            AnalyticsPeriod.MONTH -> strings.periodMonthRange
+                            AnalyticsPeriod.YEAR -> "2026"
+                        },
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textSecondary
+                    )
                 }
+
+                DatepickerRow(
+                    selectedPeriod = selectedPeriod,
+                    onPeriodSelected = { selectedPeriod = it },
+                    modifier = Modifier.width(136.dp)
+                )
+            }
             Spacer(modifier = Modifier.height(16.dp))
 
             BudgetCard(budget = Budget(5400.00, 2480, 7880))
@@ -142,13 +161,10 @@ fun AnalyticsScreen(navController: NavHostController) {
             Spacer(modifier = Modifier.height(16.dp))
             TotalSpentCard(modifier = Modifier.padding(horizontal = 16.dp))
 
-
-
-
+            Spacer(modifier = Modifier.height(110.dp))
         }
     }
-    }
-
+}
 
 @Preview(showBackground = true)
 @Composable

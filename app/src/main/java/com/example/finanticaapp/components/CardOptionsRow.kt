@@ -38,24 +38,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finanticaapp.R
-
-private val ActionBtnBg = Color(0xFF131318)
-private val ActionBtnBorder = Color(0xFF202024)
-private val ActionIconTint = Color(0xFFF2F3F7)
-
-private val ActionActiveBg = Color(0xFF091D1D)
-private val ActionActiveBorder = Color(0xFF083A2E)
-private val ActionActiveIcon = Color(0xFF00FFA3)
-
-private val ActionLabelColor = Color(0xFF8080A0)
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
 
 data class CardSettingsItem(
     val label: String,
     val icon: Painter,
     val isActive: Boolean = false,
-    val iconColor: Color = if (isActive) ActionActiveIcon else ActionIconTint,
-    val iconBgColor: Color = if (isActive) ActionActiveBg else ActionBtnBg,
-    val borderColor: Color = if (isActive) ActionActiveBorder else ActionBtnBorder,
+    val iconColor: Color? = null,
+    val iconBgColor: Color? = null,
+    val borderColor: Color? = null,
     val onClick: () -> Unit = {}
 )
 
@@ -64,6 +56,7 @@ fun CardOptions(
     items: List<CardSettingsItem>,
     modifier: Modifier = Modifier
 ) {
+    val colors = AppTheme.colors
     val buttonShape = RoundedCornerShape(18.dp)
 
     Row(
@@ -76,28 +69,48 @@ fun CardOptions(
             val interactionSource = remember { MutableInteractionSource() }
             val isPressed by interactionSource.collectIsPressedAsState()
 
+            val isLight = colors.mode == AppThemeMode.LIGHT
+            val targetBg = item.iconBgColor ?: when {
+                isLight && item.isActive -> colors.iconBgPrimary
+                isLight -> colors.iconBgSecondary
+                item.isActive -> colors.accentPrimarySurface
+                else -> colors.cardBg
+            }
+            val targetBorder = item.borderColor ?: when {
+                isLight && item.isActive -> colors.iconBgPrimary
+                isLight -> colors.iconBgSecondary
+                item.isActive -> colors.accentPrimaryBorder
+                else -> colors.cardBorder
+            }
+            val targetIcon = item.iconColor ?: when {
+                isLight && item.isActive -> colors.iconTintPrimary
+                isLight -> colors.iconTintSecondary
+                item.isActive -> colors.accentPrimary
+                else -> colors.textPrimary
+            }
+
             val pressScale by animateFloatAsState(
                 targetValue = if (isPressed) 0.92f else 1f,
                 animationSpec = tween(120),
                 label = "optionScale"
             )
             val bgColor by animateColorAsState(
-                targetValue = item.iconBgColor,
+                targetValue = targetBg,
                 animationSpec = tween(180),
                 label = "optionBg"
             )
             val borderColor by animateColorAsState(
-                targetValue = item.borderColor,
+                targetValue = targetBorder,
                 animationSpec = tween(180),
                 label = "optionBorder"
             )
             val iconColor by animateColorAsState(
-                targetValue = item.iconColor,
+                targetValue = targetIcon,
                 animationSpec = tween(180),
                 label = "optionIcon"
             )
             val labelColor by animateColorAsState(
-                targetValue = if (item.isActive) ActionActiveIcon else ActionLabelColor,
+                targetValue = if (item.isActive) colors.accentPrimary else colors.textSecondary,
                 animationSpec = tween(180),
                 label = "optionLabel"
             )
@@ -115,7 +128,7 @@ fun CardOptions(
                         }
                         .clip(buttonShape)
                         .background(bgColor)
-                        .border(1.dp, borderColor, buttonShape)
+                        .border(colors.cardBorderWidthDp.dp, borderColor, buttonShape)
                         .clickable(
                             interactionSource = interactionSource,
                             indication = null // Убирает пиксельный sparkle-ripple Android на темном фоне

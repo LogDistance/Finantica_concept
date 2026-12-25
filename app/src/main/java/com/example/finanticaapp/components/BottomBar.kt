@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,6 +36,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.R
 import com.example.finanticaapp.naviagtion.Routes
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
 
 data class BottomBarItem(
     val title: String,
@@ -45,18 +49,20 @@ data class BottomBarItem(
 @Composable
 fun BottomBar(navController: NavController) {
 
+    val strings = AppLocalization.strings
     val items = listOf(
-        BottomBarItem("Home", R.drawable.house, Routes.HOME),
-        BottomBarItem("Cards", R.drawable.credit_card, Routes.CARD),
-        BottomBarItem("Analytics", R.drawable.chart, Routes.ANALYTICS)
+        BottomBarItem(strings.navHome, R.drawable.house, Routes.HOME),
+        BottomBarItem(strings.navCards, R.drawable.credit_card, Routes.CARD),
+        BottomBarItem(strings.navAnalytics, R.drawable.chart, Routes.ANALYTICS)
     )
 
-    ///// Colors из макета дизайна
-    val barColor = Color(0xFF11121C)
-    val barBorderColor = Color(0xFF1E2030)
-    val selectedIconColor = Color(0xFF03D68C)       // Неоново-мятный акцент
-    val selectedPillColor = Color(0xFF0F282A)       // Тёмно-бирюзовый фон активной плашки
-    val unselectedColor = Color(0xFF52526A)         // Серо-сизый неактивный цвет
+    val themeColors = AppTheme.colors
+    val isLight = themeColors.mode == AppThemeMode.LIGHT
+    val barColor = if (isLight) Color(0xFCFFFFFF) else themeColors.cardBg
+    val barBorderColor = themeColors.cardBorder
+    val selectedIconColor = if (isLight) themeColors.accentSecondary else themeColors.accentPrimary
+    val selectedPillColor = if (isLight) themeColors.accentSecondarySurface else themeColors.accentPrimarySurface
+    val unselectedColor = themeColors.textMuted
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -67,8 +73,9 @@ fun BottomBar(navController: NavController) {
             .navigationBarsPadding()
             .padding(horizontal = 14.dp, vertical = 12.dp),
         color = barColor,
-        border = BorderStroke(1.dp, barBorderColor),
+        border = BorderStroke(themeColors.cardBorderWidthDp.dp, barBorderColor),
         tonalElevation = 0.dp,
+        shadowElevation = if (isLight) 6.dp else 0.dp,
         shape = RoundedCornerShape(32.dp)
     ) {
         Row(
@@ -127,8 +134,10 @@ fun BottomBar(navController: NavController) {
                         Text(
                             text = item.title,
                             color = contentColor,
-                            fontSize = 14.sp,
+                            fontSize = if (item.title.length > 10) 11.sp else 13.sp,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }

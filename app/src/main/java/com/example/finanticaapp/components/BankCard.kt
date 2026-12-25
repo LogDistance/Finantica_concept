@@ -50,6 +50,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -76,9 +78,9 @@ data class CardCredentials(
     val cardNumber: String,
     val debitOrCredit: String,
     val bankingName: String,
-    val gradientColors: List<Color> = listOf(MainMintStart, MainMiddleEnd, VioletEndMain),
-    val textColor: Color = TextPrimary,
-    val networkColor: Color = VisaColor
+    val gradientColors: List<Color>? = null,
+    val textColor: Color? = null,
+    val networkColor: Color? = null
 )
 
 internal fun normalizeCardIndex(index: Int, totalCards: Int): Int {
@@ -272,12 +274,13 @@ fun SwipeableBankCards(
                 ) {
                     BankCardFace(credentials = credentials, cardShape = cardShape)
 
-                    // Легкое затемнение задних карт, чтобы передняя читалась контрастнее
+                    // Легкое приглушение задних карт в тон фона темы, чтобы передняя читалась естественно
                     if (dimOverlayAlpha > 0f) {
+                        val overlayBase = AppTheme.colors.screenBg
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color(0xFF0F131D).copy(alpha = dimOverlayAlpha))
+                                .background(overlayBase.copy(alpha = dimOverlayAlpha))
                         )
                     }
                 }
@@ -294,6 +297,11 @@ fun BankCard(
     val cardShape = RoundedCornerShape(24.dp)
     val cardWidth = 310.dp
     val cardHeight = 180.dp
+
+    val colors = AppTheme.colors
+    val backColor1 = if (colors.mode == AppThemeMode.LIGHT) Color(0xFFDCD9FA) else BackCard1
+    val backColor2 = if (colors.mode == AppThemeMode.LIGHT) Color(0xFFC9C5F4) else BackCard2
+    val backBorder = if (colors.mode == AppThemeMode.LIGHT) colors.cardBorder else Color.White.copy(alpha = 0.10f)
 
     // Статичная 3D-стопка для экранов без свайпа (например, CardsScreen)
     Box(
@@ -314,8 +322,8 @@ fun BankCard(
                     .height(cardHeight - 28.dp)
                     .offset(x = 22.dp)
                     .clip(cardShape)
-                    .background(BackCard2)
-                    .border(1.dp, Color.White.copy(alpha = 0.08f), cardShape)
+                    .background(backColor2)
+                    .border(1.dp, backBorder, cardShape)
             )
 
             Box(
@@ -324,8 +332,8 @@ fun BankCard(
                     .height(cardHeight - 14.dp)
                     .offset(x = 11.dp)
                     .clip(cardShape)
-                    .background(BackCard1)
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), cardShape)
+                    .background(backColor1)
+                    .border(1.dp, backBorder, cardShape)
             )
 
             Box(modifier = Modifier.size(cardWidth, cardHeight)) {
@@ -340,8 +348,19 @@ private fun BankCardFace(
     credentials: CardCredentials,
     cardShape: RoundedCornerShape
 ) {
+    val isLight = AppTheme.colors.mode == AppThemeMode.LIGHT
+    val resolvedGradient = credentials.gradientColors ?: if (isLight) {
+        listOf(Color(0xFF4845E4), Color(0xFF6B6FF5), Color(0xFF949EFA))
+    } else {
+        listOf(MainMintStart, MainMiddleEnd, VioletEndMain)
+    }
+    val resolvedTextColor = credentials.textColor ?: if (isLight) Color.White else TextPrimary
+    val resolvedNetworkColor = credentials.networkColor ?: if (isLight) Color.White.copy(alpha = 0.92f) else VisaColor
+    val resolvedChipBg = if (isLight) Color(0xFFE0E7FF) else ChipBackground
+    val resolvedChipBorder = if (isLight) Color(0xFFC7D2FE) else ChipBorder
+
     val cardBrush = Brush.linearGradient(
-        colors = credentials.gradientColors,
+        colors = resolvedGradient,
         start = Offset(0f, 350f),
         end = Offset(850f, 0f)
     )
@@ -369,13 +388,13 @@ private fun BankCardFace(
             ) {
                 Text(
                     text = credentials.bankingName,
-                    color = credentials.textColor,
+                    color = resolvedTextColor,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Medium
                 )
 
                 ContactlessIcon(
-                    color = credentials.textColor.copy(alpha = 0.75f),
+                    color = resolvedTextColor.copy(alpha = 0.75f),
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -389,15 +408,15 @@ private fun BankCardFace(
                         .width(34.dp)
                         .height(24.dp)
                         .clip(RoundedCornerShape(6.dp))
-                        .background(ChipBackground)
-                        .border(1.dp, ChipBorder, RoundedCornerShape(6.dp))
+                        .background(resolvedChipBg)
+                        .border(1.dp, resolvedChipBorder, RoundedCornerShape(6.dp))
                 )
 
                 Spacer(modifier = Modifier.width(14.dp))
 
                 Text(
                     text = credentials.cardNumber,
-                    color = credentials.textColor,
+                    color = resolvedTextColor,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Medium,
                     letterSpacing = 1.sp
@@ -413,14 +432,14 @@ private fun BankCardFace(
                 Column {
                     Text(
                         text = credentials.cardHolderName.uppercase(),
-                        color = credentials.textColor,
+                        color = resolvedTextColor,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp
                     )
                     Text(
                         text = credentials.debitOrCredit,
-                        color = credentials.textColor.copy(alpha = 0.7f),
+                        color = resolvedTextColor.copy(alpha = 0.7f),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Normal
                     )
@@ -428,7 +447,7 @@ private fun BankCardFace(
 
                 Text(
                     text = "VISA",
-                    color = credentials.networkColor,
+                    color = resolvedNetworkColor,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black,
                     fontStyle = FontStyle.Italic,

@@ -35,49 +35,41 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.finanticaapp.R
-import java.util.Currency
+import com.example.finanticaapp.ui.localization.AppCurrency
+import com.example.finanticaapp.ui.localization.AppLanguage
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.localization.AppStrings
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.cardBrush
 import java.util.Locale
 
 object AppLocales {
-    val languages: List<Locale> = listOf(
-        Locale.US,
-        Locale.forLanguageTag("ru-RU"),
-        Locale.forLanguageTag("hy-AM")
-    )
+    val languages: List<Locale> = AppLanguage.entries.map { it.locale }
 
-    val currencies: List<Locale> = listOf(
-        Locale.US,
-        Locale.GERMANY,
-        Locale.forLanguageTag("ru-RU"),
-        Locale.forLanguageTag("hy-AM")
-    )
+    val currencies: List<Locale> = AppCurrency.entries.map { it.locale }
 
-    fun formatLanguageName(locale: Locale): String {
-        val raw = locale.getDisplayLanguage(locale)
-        return raw.replaceFirstChar { char ->
-            if (char.isLowerCase()) char.titlecase(locale) else char.toString()
-        }
-    }
+    fun formatLanguageName(locale: Locale): String = AppLanguage.fromLocale(locale).nativeName
 
     fun formatCurrencyShort(locale: Locale): String {
-        val currency = runCatching { Currency.getInstance(locale) }.getOrNull()
-            ?: Currency.getInstance(Locale.US)
-        return "${currency.currencyCode} (${currency.symbol})"
+        val currency = AppCurrency.fromLocale(locale)
+        return "${currency.code} (${currency.symbol})"
     }
 
-    fun formatCurrencyFull(locale: Locale): String {
-        val currency = runCatching { Currency.getInstance(locale) }.getOrNull()
-            ?: Currency.getInstance(Locale.US)
-        return "${currency.currencyCode} (${currency.symbol}) • ${currency.displayName}"
+    fun formatCurrencyFull(locale: Locale, strings: AppStrings? = null): String {
+        val currency = AppCurrency.fromLocale(locale)
+        val displayName = when (currency) {
+            AppCurrency.USD -> strings?.currencyNameUsd ?: "US Dollar"
+            AppCurrency.EUR -> strings?.currencyNameEur ?: "Euro"
+            AppCurrency.RUB -> strings?.currencyNameRub ?: "Russian Ruble"
+            AppCurrency.AMD -> strings?.currencyNameAmd ?: "Armenian Dram"
+        }
+        return "${currency.code} (${currency.symbol}) • $displayName"
     }
 }
 
@@ -89,23 +81,23 @@ fun PreferencesCard(
     onCurrencyClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val cardBg = Color(0xFF11121C)
-    val cardBorder = Color(0xFF1E2030)
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
     val cardShape = RoundedCornerShape(24.dp)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(cardBg)
-            .border(width = 1.dp, color = cardBorder, shape = cardShape)
+            .background(colors.cardBrush())
+            .border(width = colors.cardBorderWidthDp.dp, color = colors.cardBorder, shape = cardShape)
     ) {
         PreferenceRow(
-            icon = painterResource(R.drawable.languages),
-            iconBg = Color(0xFF1E1D2F),
-            iconColor = Color(0xFFA78BFA),
-            title = "Language",
-            subtitle = "App display language",
+            icon = Icons.Outlined.Translate,
+            iconBg = colors.iconBgSecondary,
+            iconColor = colors.iconTintSecondary,
+            title = strings.languageTitle,
+            subtitle = strings.languageSubtitle,
             selectedValue = AppLocales.formatLanguageName(languageLocale),
             onClick = onLanguageClick
         )
@@ -113,15 +105,15 @@ fun PreferencesCard(
         HorizontalDivider(
             modifier = Modifier.padding(horizontal = 16.dp),
             thickness = 1.dp,
-            color = cardBorder
+            color = colors.divider
         )
 
         PreferenceRow(
-            icon = painterResource(R.drawable.coins),
-            iconBg = Color(0xFF1E1D2F),
-            iconColor = Color(0xFFA68AF8),
-            title = "Currency",
-            subtitle = "Primary account currency",
+            icon = Icons.Outlined.AttachMoney,
+            iconBg = colors.iconBgPrimary,
+            iconColor = colors.iconTintPrimary,
+            title = strings.currencyTitle,
+            subtitle = strings.currencySubtitle,
             selectedValue = AppLocales.formatCurrencyShort(currencyLocale),
             onClick = onCurrencyClick
         )
@@ -130,7 +122,7 @@ fun PreferencesCard(
 
 @Composable
 private fun PreferenceRow(
-    icon: Painter,
+    icon: ImageVector,
     iconBg: Color,
     iconColor: Color,
     title: String,
@@ -138,10 +130,11 @@ private fun PreferenceRow(
     selectedValue: String,
     onClick: () -> Unit
 ) {
+    val colors = AppTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val rowBg by animateColorAsState(
-        targetValue = if (isPressed) Color(0xFF191B2A) else Color.Transparent,
+        targetValue = if (isPressed) colors.pressOverlay else Color.Transparent,
         animationSpec = tween(120),
         label = "preferenceRowBg"
     )
@@ -165,7 +158,7 @@ private fun PreferenceRow(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = icon,
+                imageVector = icon,
                 contentDescription = title,
                 tint = iconColor,
                 modifier = Modifier.size(22.dp)
@@ -179,13 +172,13 @@ private fun PreferenceRow(
                 text = title,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White
+                color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 fontSize = 12.sp,
-                color = Color(0xFF7A7E8D)
+                color = colors.textSecondary
             )
         }
 
@@ -195,7 +188,7 @@ private fun PreferenceRow(
             text = selectedValue,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
-            color = Color(0xFF03D68C)
+            color = colors.accentPrimary
         )
 
         Spacer(modifier = Modifier.width(4.dp))
@@ -203,7 +196,7 @@ private fun PreferenceRow(
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = Color(0xFF7A7E8D),
+            tint = colors.textSecondary,
             modifier = Modifier.size(20.dp)
         )
     }
@@ -218,6 +211,7 @@ fun LocalePickerDialog(
     onSelect: (Locale) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = AppTheme.colors
     val dialogShape = RoundedCornerShape(24.dp)
 
     Dialog(onDismissRequest = onDismiss) {
@@ -225,14 +219,14 @@ fun LocalePickerDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(dialogShape)
-                .background(Color(0xFF11121C))
-                .border(1.dp, Color(0xFF1E2030), dialogShape)
+                .background(colors.cardBg)
+                .border(colors.cardBorderWidthDp.dp, colors.cardBorder, dialogShape)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = title,
-                color = Color.White,
+                color = colors.textPrimary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 4.dp)
@@ -246,10 +240,10 @@ fun LocalePickerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(itemShape)
-                        .background(if (isSelected) Color(0xFF0F282A) else Color(0xFF181926))
+                        .background(if (isSelected) colors.accentPrimarySurface else colors.cardElevatedBg)
                         .border(
                             width = 1.dp,
-                            color = if (isSelected) Color(0xFF03D68C).copy(alpha = 0.5f) else Color.Transparent,
+                            color = if (isSelected) colors.accentPrimaryBorder else Color.Transparent,
                             shape = itemShape
                         )
                         .clickable(
@@ -265,7 +259,7 @@ fun LocalePickerDialog(
                 ) {
                     Text(
                         text = optionLabel(locale),
-                        color = if (isSelected) Color(0xFF03D68C) else Color.White,
+                        color = if (isSelected) colors.accentPrimary else colors.textPrimary,
                         fontSize = 14.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                     )
@@ -274,7 +268,7 @@ fun LocalePickerDialog(
                         Icon(
                             imageVector = Icons.Default.Check,
                             contentDescription = "Selected",
-                            tint = Color(0xFF03D68C),
+                            tint = colors.accentPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -320,7 +314,7 @@ fun PreferencesCardPreview() {
                 title = "Choose currency",
                 options = AppLocales.currencies,
                 selectedLocale = selectedCurrency,
-                optionLabel = AppLocales::formatCurrencyFull,
+                optionLabel = { AppLocales.formatCurrencyFull(it) },
                 onSelect = { selectedCurrency = it },
                 onDismiss = { showCurrencyDialog = false }
             )

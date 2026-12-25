@@ -61,13 +61,18 @@ import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
 import com.example.finanticaapp.naviagtion.Routes
 import com.example.finanticaapp.naviagtion.navigateSingleTop
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
 
 @Composable
 fun CardsScreen(navController: NavHostController) {
     AppBackground {
+        val colors = AppTheme.colors
+        val strings = AppLocalization.strings
         var selectedCardIndex by remember { mutableIntStateOf(0) }
-        val selectedIconColor = Color(0xFF03D68C)       // Неоново-мятный акцент
-        val selectedPillColor = Color(0xFF0F282A)
+        val selectedIconColor = colors.accentPrimary
+        val selectedPillColor = colors.accentPrimarySurface
 
         var isFrozen by remember { mutableStateOf(false) }
         var showDetails by remember { mutableStateOf(false) }
@@ -76,15 +81,15 @@ fun CardsScreen(navController: NavHostController) {
         var onlinePaymentsEnabled by remember { mutableStateOf(true) }
 
         val items = listOf(CardSettingsItem(
-                label = if (isFrozen) "Unfreeze" else "Freeze card",
+                label = if (isFrozen) strings.unfreezeCard else strings.freezeCard,
             isActive = isFrozen, onClick = {isFrozen =!isFrozen},
                 icon = painterResource(R.drawable.snowflake)), CardSettingsItem(
-                label = "Show details",
+                label = strings.showDetails,
                 icon = painterResource(R.drawable.scanface),
                 isActive = showDetails, onClick = {showDetails = !showDetails}), CardSettingsItem(
-                label = "Settings",
+                label = strings.settingsLabel,
                 icon = painterResource(R.drawable.settings2),isActive = settingsOn, onClick = {settingsOn = !settingsOn}), CardSettingsItem(
-                label = "More",
+                label = strings.moreLabel,
                 icon = painterResource(R.drawable.ellipsis),isActive = moreExpand, onClick = {moreExpand = !moreExpand}
             )
         )
@@ -114,10 +119,10 @@ fun CardsScreen(navController: NavHostController) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Your Cards",
+                    text = strings.yourCards,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = colors.textPrimary,
                     letterSpacing = 0.5.sp
 
                 )
@@ -130,6 +135,7 @@ fun CardsScreen(navController: NavHostController) {
                     label = "addCardScale"
                 )
 
+                val isLight = colors.mode == AppThemeMode.LIGHT
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -138,8 +144,12 @@ fun CardsScreen(navController: NavHostController) {
                             scaleY = addCardScale
                         }
                         .clip(shape = CircleShape)
-                        .background(selectedPillColor)
-                        .border(width = 1.dp, color = selectedIconColor, shape = CircleShape)
+                        .background(if (isLight) colors.iconBgSecondary else selectedPillColor)
+                        .border(
+                            width = 1.dp,
+                            color = if (isLight) colors.accentSecondary else colors.accentPrimaryBorder,
+                            shape = CircleShape
+                        )
                         .clickable(
                             interactionSource = addCardInteraction,
                             indication = null
@@ -149,7 +159,7 @@ fun CardsScreen(navController: NavHostController) {
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = "Add Card",
-                        tint = selectedIconColor,
+                        tint = if (isLight) colors.iconTintSecondary else selectedIconColor,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -159,7 +169,7 @@ fun CardsScreen(navController: NavHostController) {
                 credentials = CardCredentials(
                     cardHolderName = "Max K.",
                     cardNumber = "* 8842",
-                    debitOrCredit = "Platinum debit",
+                    debitOrCredit = strings.platinumDebit,
                     bankingName = "aura"
                 )
             )
@@ -172,15 +182,15 @@ fun CardsScreen(navController: NavHostController) {
                 Box(
                     modifier = Modifier
                         .clip(shape = CircleShape)
-                        .background(if (isFrozen) Color.Gray else selectedIconColor)
+                        .background(if (isFrozen) colors.textMuted else selectedIconColor)
                         .size(8.dp)
                 ){}
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (isFrozen)"Card is frozen" else "Card is active",
+                    text = if (isFrozen) strings.cardFrozen else strings.cardActive,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Normal,
-                    color = if (isFrozen) Color.Gray else selectedIconColor,
+                    color = if (isFrozen) colors.textMuted else selectedIconColor,
                     letterSpacing = 0.5.sp
 
                 )
@@ -198,7 +208,7 @@ fun CardsScreen(navController: NavHostController) {
                     availableCash = 5000,
                     spentCash = 1400,
                     availablePercentage = 0.73f,
-                    availableUntilText = "Available until 31 Dec"
+                    availableUntilText = strings.availableUntil31Dec
                 )
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -211,8 +221,8 @@ fun CardsScreen(navController: NavHostController) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "YOU ARE IN CONTROL",
-                    color = Color(0xFF7A7E8D),
+                    text = strings.youAreInControl,
+                    color = colors.textSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.5.sp

@@ -43,6 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.cardBrush
 
 @Composable
 fun SecurityCard(
@@ -51,27 +54,26 @@ fun SecurityCard(
     onSecurityPinClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val cardBg = Color(0xFF11121C)
-    val cardBorder = Color(0xFF1E2030)
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
     val cardShape = RoundedCornerShape(24.dp)
-
-    val iconBg = Color(0xFF1E1D2F)
-    val iconColor = Color(0xFFA78BFA)
+    val rowIconBg = colors.iconBgSecondary
+    val rowIconTint = colors.iconTintSecondary
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(cardBg)
-            .border(width = 1.dp, color = cardBorder, shape = cardShape)
+            .background(colors.cardBrush())
+            .border(width = colors.cardBorderWidthDp.dp, color = colors.cardBorder, shape = cardShape)
     ) {
         // 1. Строка с переключателем (Online payments)
         SecurityOptionRow(
             icon = Icons.Outlined.Language,
-            iconBg = iconBg,
-            iconColor = iconColor,
-            title = "Online payments",
-            subtitle = "Shop securely, anywhere",
+            iconBg = rowIconBg,
+            iconColor = rowIconTint,
+            title = strings.onlinePayments,
+            subtitle = strings.onlinePaymentsSubtitle,
             onClick = { onOnlinePaymentsToggle(!onlinePaymentsEnabled) },
             trailing = {
                 SecuritySwitch(
@@ -84,22 +86,22 @@ fun SecurityCard(
         HorizontalDivider(
             modifier = Modifier.padding(horizontal = 16.dp),
             thickness = 1.dp,
-            color = cardBorder
+            color = colors.divider
         )
 
         // 2. Строка со стрелкой и переходом (Security & PIN)
         SecurityOptionRow(
             icon = Icons.Outlined.VerifiedUser,
-            iconBg = iconBg,
-            iconColor = iconColor,
-            title = "Security & PIN",
-            subtitle = "Your card, protected 24/7",
+            iconBg = rowIconBg,
+            iconColor = rowIconTint,
+            title = strings.securityAndPin,
+            subtitle = strings.securityPinSubtitle,
             onClick = onSecurityPinClick,
             trailing = {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Open Security & PIN",
-                    tint = Color(0xFF7A7E8D),
+                    contentDescription = strings.securityAndPin,
+                    tint = colors.textSecondary,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -117,10 +119,11 @@ private fun SecurityOptionRow(
     onClick: () -> Unit,
     trailing: @Composable () -> Unit
 ) {
+    val colors = AppTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val rowBg by animateColorAsState(
-        targetValue = if (isPressed) Color(0xFF191B2A) else Color.Transparent,
+        targetValue = if (isPressed) colors.pressOverlay else Color.Transparent,
         animationSpec = tween(120),
         label = "securityRowBg"
     )
@@ -159,13 +162,13 @@ private fun SecurityOptionRow(
                 text = title,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White
+                color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 fontSize = 12.sp,
-                color = Color(0xFF7A7E8D)
+                color = colors.textSecondary
             )
         }
 
@@ -180,18 +183,23 @@ private fun SecuritySwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val colors = AppTheme.colors
     val trackBg by animateColorAsState(
-        targetValue = if (checked) Color(0xFF133B31) else Color(0xFF1E2030),
+        targetValue = if (checked) {
+            if (colors.isDark) colors.accentPrimarySurface else colors.accentPrimary
+        } else {
+            colors.trackBg
+        },
         animationSpec = tween(180),
         label = "securitySwitchBg"
     )
     val trackBorder by animateColorAsState(
-        targetValue = if (checked) Color(0xFF288262) else Color(0xFF323548),
+        targetValue = if (checked) colors.accentPrimaryBorder else colors.divider,
         animationSpec = tween(180),
         label = "securitySwitchBorder"
     )
     val thumbColor by animateColorAsState(
-        targetValue = if (checked) Color(0xFF66F2A8) else Color(0xFF7A7E8D),
+        targetValue = if (checked) colors.switchThumb else colors.textSecondary,
         animationSpec = tween(180),
         label = "securitySwitchThumb"
     )

@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -20,20 +19,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
 
 @Composable
 fun SavingsCircleProgress(
-    progress: Float,          // Значение от 0.0f до 1.0f (например 0.72f)
-    percentageText: String,   // Текст "72%"
+    progress: Float,
+    percentageText: String,
     modifier: Modifier = Modifier,
-    size: Dp = 80.dp,         // Размер всего круга
-    strokeWidth: Dp = 6.5.dp  // Толщина кольца
+    size: Dp = 80.dp,
+    strokeWidth: Dp = 6.5.dp
 ) {
+    val colors = AppTheme.colors
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier.size(size)
     ) {
-
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokePx = strokeWidth.toPx()
 
@@ -44,7 +46,7 @@ fun SavingsCircleProgress(
             )
 
             drawArc(
-                color = Color(0xFF1E2230),
+                color = colors.trackBg,
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -55,30 +57,27 @@ fun SavingsCircleProgress(
 
             val gradientBrush = Brush.sweepGradient(
                 listOf(
-                    Color(0xFFA67FEF),
-                    Color(0xFF0091A5),
-                    Color(0xFF03D68C),
-                    Color(0xFF03D68C),
-                    Color(0xFFB191E7),
-
-                    )
+                    colors.accentSecondary,
+                    colors.accentPrimary,
+                    colors.accentPrimary,
+                    colors.accentSecondary
+                )
             )
 
             drawArc(
                 brush = gradientBrush,
-                startAngle = -90f,              // Начинаем строго сверху (12 часов)
-                sweepAngle = 360f * progress,   // Длина дуги пропорциональна прогрессу
-                useCenter = false,              // Оставляем кольцом, а не пирогом
+                startAngle = -90f,
+                sweepAngle = 360f * progress,
+                useCenter = false,
                 topLeft = arcTopLeft,
                 size = arcSize,
                 style = Stroke(
                     width = strokePx,
-                    cap = StrokeCap.Round       // Мягкие скругленные концы линии
+                    cap = StrokeCap.Round
                 )
             )
         }
 
-        // СЛОЙ 2: ТЕКСТ ПО ЦЕНТРУ
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -86,24 +85,24 @@ fun SavingsCircleProgress(
                 text = percentageText,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = colors.textPrimary
             )
             Text(
-                text = "SAVED",
+                text = AppLocalization.strings.savedBadge,
                 fontSize = 8.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF7A7E8D),
+                color = colors.textSecondary,
                 letterSpacing = 0.5.sp
             )
         }
     }
 }
-@Preview()
+
+@Preview
 @Composable
-fun CirclePreview(){
+fun CirclePreview() {
     SavingsCircleProgress(
         progress = 0.72f,
         percentageText = "72%"
     )
-
 }

@@ -17,25 +17,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.cardBrush
 
 @Composable
 fun SavingsCard(
     modifier: Modifier = Modifier
 ) {
-    val cardBg = Color(0xFF11121C)
-    val cardBorder = Color(0xFF1E2030)
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
+    val currency = AppLocalization.currency
 
     Column(
         modifier = modifier
             .aspectRatio(0.82f)
             .clip(RoundedCornerShape(24.dp))
-            .background(cardBg)
-            .border(width = 1.dp, color = cardBorder, shape = RoundedCornerShape(24.dp))
+            .background(colors.cardBrush())
+            .border(
+                width = colors.cardBorderWidthDp.dp,
+                color = colors.cardBorder,
+                shape = RoundedCornerShape(24.dp)
+            )
             .padding(14.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -47,11 +54,12 @@ fun SavingsCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "SAVINGS / GOALS",
-                fontSize = 11.sp,
-                color = Color(0xFF7A7E8D),
+                text = strings.savingsGoals,
+                fontSize = 10.sp,
+                color = colors.textSecondary,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.5.sp
+                letterSpacing = 0.4.sp,
+                maxLines = 1
             )
         }
 
@@ -69,21 +77,22 @@ fun SavingsCard(
         // 3. Нижний информационный блок цели
         Column {
             Text(
-                text = "Trip to Japan",
-                color = Color.White,
+                text = strings.tripToJapan,
+                color = colors.textPrimary,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "$3,600 / $5,000",
-                color = Color(0xFF7A7E8D),
-                fontSize = 11.sp
+                text = "${currency.formatFromUsd(3600.0, forceNoDecimals = true)} / ${currency.formatFromUsd(5000.0, forceNoDecimals = true)}",
+                color = colors.textSecondary,
+                fontSize = 11.sp,
+                maxLines = 1
             )
             Spacer(modifier = Modifier.height(3.dp))
             Text(
-                text = "A little closer, every day ↗",
-                color = Color(0xFF03D68C),
+                text = strings.savingsMotivation,
+                color = colors.accentPrimary,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Medium
             )

@@ -41,8 +41,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.text.NumberFormat
-import java.util.Locale
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
+import com.example.finanticaapp.ui.theme.cardBrush
 
 data class WeeklySpendBar(
     val label: String,
@@ -50,11 +52,11 @@ data class WeeklySpendBar(
 )
 
 data class TotalSpentData(
-    val title: String = "TOTAL SPENT THIS MONTH",
+    val title: String? = null,
     val totalAmount: Double = 2480.00,
     val percentageText: String = "12.4%",
     val isLessThanPrevious: Boolean = true,
-    val comparisonText: String = "Less than September. Keep it up.",
+    val comparisonText: String? = null,
     val bars: List<WeeklySpendBar> = listOf(
         WeeklySpendBar("1–7", 410),
         WeeklySpendBar("8–14", 620),
@@ -68,24 +70,36 @@ fun TotalSpentCard(
     data: TotalSpentData = TotalSpentData(),
     modifier: Modifier = Modifier
 ) {
-    val cardBg = Color(0xFF11121C)
-    val cardBorder = Color(0xFF1E2030)
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
+    val currency = AppLocalization.currency
     val cardShape = RoundedCornerShape(24.dp)
+    val totalSpentText = currency.formatFromUsd(data.totalAmount)
 
     val amountGradient = Brush.horizontalGradient(
         colors = listOf(
-            Color(0xFFC4B4FB),
-            Color(0xFF9EEAD8),
-            Color(0xFF7CECC5)
+            colors.gradientStart,
+            colors.gradientMiddle,
+            colors.gradientEnd
         )
     )
 
-    val barGradient = Brush.horizontalGradient(
-        colors = listOf(
-            Color(0xFFC4B4FB),
-            Color(0xFF8BEFC9)
+    val barGradient = if (colors.mode == AppThemeMode.LIGHT) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF34D3B4),
+                Color(0xFF4BA8F5),
+                Color(0xFF6B6FF5)
+            )
         )
-    )
+    } else {
+        Brush.horizontalGradient(
+            colors = listOf(
+                colors.accentSecondary,
+                colors.accentPrimary
+            )
+        )
+    }
 
     var selectedBarIndex by remember(data.bars) {
         mutableIntStateOf((data.bars.lastIndex).coerceAtLeast(0))
@@ -99,16 +113,16 @@ fun TotalSpentCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(cardBg)
-            .border(width = 1.dp, color = cardBorder, shape = cardShape)
+            .background(colors.cardBrush())
+            .border(width = colors.cardBorderWidthDp.dp, color = colors.cardBorder, shape = cardShape)
             .padding(18.dp)
     ) {
         // 1. Верхний заголовок
         Text(
-            text = data.title,
+            text = data.title ?: strings.totalSpentThisMonth,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF7A7E8D),
+            color = colors.textSecondary,
             letterSpacing = 0.6.sp
         )
 
@@ -121,10 +135,11 @@ fun TotalSpentCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = formatSpentCurrency(data.totalAmount),
-                fontSize = 34.sp,
+                text = totalSpentText,
+                fontSize = if (totalSpentText.length > 10) 26.sp else 34.sp,
                 fontWeight = FontWeight.Bold,
-                style = TextStyle(brush = amountGradient)
+                style = TextStyle(brush = amountGradient),
+                maxLines = 1
             )
 
             TrendBadge(
@@ -137,9 +152,9 @@ fun TotalSpentCard(
 
         // 3. Подзаголовок сравнения
         Text(
-            text = data.comparisonText,
+            text = data.comparisonText ?: strings.lessThanSeptember,
             fontSize = 13.sp,
-            color = Color(0xFF8C90A0)
+            color = colors.textSecondary
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -162,7 +177,7 @@ fun TotalSpentCard(
             ) {
                 // Фоновые горизонтальные направляющие линии
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val lineColor = Color(0xFF1F2232)
+                    val lineColor = colors.divider
                     val strokePx = 1.dp.toPx()
                     listOf(0.24f, 0.56f, 0.88f).forEach { fraction ->
                         val y = size.height * fraction
@@ -199,11 +214,13 @@ fun TotalSpentCard(
                             verticalArrangement = Arrangement.Bottom
                         ) {
                             if (isSelected) {
+                                val barAmountText = currency.formatFromUsd(bar.amount.toDouble(), forceNoDecimals = true)
                                 Text(
-                                    text = formatWholeSpent(bar.amount),
-                                    color = Color.White,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    text = barAmountText,
+                                    color = colors.textPrimary,
+                                    fontSize = if (barAmountText.length > 8) 10.sp else 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                             }
@@ -216,10 +233,16 @@ fun TotalSpentCard(
                                     .then(
                                         if (isSelected) {
                                             Modifier.background(barGradient)
+                                        } else if (colors.mode == AppThemeMode.LIGHT) {
+                                            Modifier.background(
+                                                Brush.verticalGradient(
+                                                    colors = listOf(Color(0xFF9C96F8), Color(0xFF7B74F2))
+                                                )
+                                            )
                                         } else {
                                             Modifier
-                                                .background(Color(0xFF28273B))
-                                                .border(1.dp, Color(0xFF33324A), barShape)
+                                                .background(colors.trackBg)
+                                                .border(1.dp, colors.divider, barShape)
                                         }
                                     )
                             )
@@ -242,7 +265,7 @@ fun TotalSpentCard(
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         fontSize = 12.sp,
-                        color = if (isSelected) Color(0xFFD0D3E2) else Color(0xFF7A7E8D),
+                        color = if (isSelected) colors.textPrimary else colors.textSecondary,
                         fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal
                     )
                 }
@@ -256,9 +279,10 @@ private fun TrendBadge(
     percentageText: String,
     isLess: Boolean
 ) {
-    val bgColor = if (isLess) Color(0xFF112922) else Color(0xFF2B1822)
-    val borderColor = if (isLess) Color(0xFF21523E) else Color(0xFF5A293F)
-    val contentColor = if (isLess) Color(0xFF3BE092) else Color(0xFFFF6B8A)
+    val colors = AppTheme.colors
+    val bgColor = if (isLess) colors.accentPrimarySurface else colors.dangerSurface
+    val borderColor = if (isLess) colors.accentPrimaryBorder else colors.dangerBorder
+    val contentColor = if (isLess) colors.accentPrimary else colors.danger
 
     Row(
         modifier = Modifier
@@ -272,7 +296,6 @@ private fun TrendBadge(
             imageVector = Icons.Default.ArrowOutward,
             contentDescription = null,
             tint = contentColor,
-            // ArrowOutward смотрит вверх-вправо (↗); поворот на 90° делает ↘ при снижении трат
             modifier = Modifier
                 .size(13.dp)
                 .rotate(if (isLess) 90f else 0f)
@@ -285,18 +308,6 @@ private fun TrendBadge(
             fontWeight = FontWeight.SemiBold
         )
     }
-}
-
-private fun formatSpentCurrency(amount: Double): String {
-    val formatter = NumberFormat.getNumberInstance(Locale.US).apply {
-        minimumFractionDigits = 2
-        maximumFractionDigits = 2
-    }
-    return "$${formatter.format(amount)}"
-}
-
-private fun formatWholeSpent(amount: Int): String {
-    return "$" + NumberFormat.getNumberInstance(Locale.US).format(amount)
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF0F131D)

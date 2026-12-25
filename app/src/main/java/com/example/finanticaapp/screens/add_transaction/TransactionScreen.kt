@@ -24,6 +24,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.components.AppBackground
 import com.example.finanticaapp.naviagtion.safePopBackStack
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
 
 @Composable
 fun TransactionScreen(navController: NavHostController) {
@@ -41,13 +43,13 @@ fun TransactionScreen(navController: NavHostController) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        tint = Color.White
+                        tint = AppTheme.colors.textPrimary
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "All Operations",
-                    color = Color.White,
+                    text = AppLocalization.strings.allOperationsTitle,
+                    color = AppTheme.colors.textPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )

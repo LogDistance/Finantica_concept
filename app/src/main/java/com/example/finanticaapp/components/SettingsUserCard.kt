@@ -36,6 +36,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
+import com.example.finanticaapp.ui.theme.cardBrush
 
 data class UserInitials(
     val userInitials: String,
@@ -43,7 +47,7 @@ data class UserInitials(
     val subtitle: String = "Personal account"
 )
 
-private val avatarGradient = Brush.linearGradient(
+private val darkAvatarGradient = Brush.linearGradient(
     colors = listOf(
         Color(0xFFC4B4FB),
         Color(0xFF7CECC5)
@@ -52,9 +56,14 @@ private val avatarGradient = Brush.linearGradient(
     end = Offset.Infinite
 )
 
-private val CardBg = Color(0xFF11121C)
-private val CardBorder = Color(0xFF1E2030)
-private val IncomeDotColor = Color(0xFF5BF59B)
+private val lightFlowzaAvatarGradient = Brush.linearGradient(
+    colors = listOf(
+        Color(0xFF5B52EE),
+        Color(0xFF569AF8)
+    ),
+    start = Offset.Zero,
+    end = Offset.Infinite
+)
 
 @Composable
 fun SettingsUserCard(
@@ -62,11 +71,14 @@ fun SettingsUserCard(
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {}
 ) {
+    val colors = AppTheme.colors
+    val isLight = colors.mode == AppThemeMode.LIGHT
+    val avatarBrush = if (isLight) lightFlowzaAvatarGradient else darkAvatarGradient
     val cardShape = RoundedCornerShape(24.dp)
     val profileInteraction = remember { MutableInteractionSource() }
     val isPressed by profileInteraction.collectIsPressedAsState()
-    val containerColor by animateColorAsState(
-        targetValue = if (isPressed) Color(0xFF191B2A) else CardBg,
+    val pressOverlay by animateColorAsState(
+        targetValue = if (isPressed) colors.pressOverlay.copy(alpha = 0.7f) else Color.Transparent,
         animationSpec = tween(120),
         label = "settingsUserCardBg"
     )
@@ -75,8 +87,9 @@ fun SettingsUserCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(containerColor)
-            .border(width = 1.dp, color = CardBorder, shape = cardShape)
+            .background(colors.cardBrush())
+            .background(pressOverlay)
+            .border(width = colors.cardBorderWidthDp.dp, color = colors.cardBorder, shape = cardShape)
             .clickable(
                 interactionSource = profileInteraction,
                 indication = null
@@ -88,12 +101,12 @@ fun SettingsUserCard(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .background(avatarGradient),
+                .background(avatarBrush),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = initials.userInitials,
-                color = Color(0xFF12202B),
+                color = if (isLight) Color.White else Color(0xFF102042),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -104,14 +117,14 @@ fun SettingsUserCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = initials.fullName,
-                color = Color.White,
+                color = colors.textPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = initials.subtitle,
-                color = Color(0xFF7A7E8D),
+                color = colors.textSecondary,
                 fontSize = 12.sp
             )
         }
@@ -124,18 +137,16 @@ fun SettingsUserCard(
                 modifier = Modifier
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(IncomeDotColor)
+                    .background(colors.accentPrimary)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Active",
-                color = IncomeDotColor,
+                text = AppLocalization.strings.statusActive,
+                color = colors.accentPrimary,
                 fontSize = 12.sp,
                 letterSpacing = 0.5.sp
-
             )
         }
-
     }
 }
 

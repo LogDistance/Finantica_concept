@@ -19,9 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-
-val IndicatorActive = Color(0xFF03D68C)
-val IndicatorInactive = Color(0xFF2C3242)
+import com.example.finanticaapp.ui.theme.AppTheme
 
 @Composable
 fun CardIndicator(
@@ -29,8 +27,12 @@ fun CardIndicator(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null
 ) {
+    val colors = AppTheme.colors
     val width by animateDpAsState(targetValue = if (selectedCard) 18.dp else 6.dp, label = "width")
-    val color by animateColorAsState(targetValue = if (selectedCard) IndicatorActive else IndicatorInactive, label = "color")
+    val color by animateColorAsState(
+        targetValue = if (selectedCard) colors.accentPrimary else colors.trackBg,
+        label = "color"
+    )
 
     Box(
         modifier = modifier

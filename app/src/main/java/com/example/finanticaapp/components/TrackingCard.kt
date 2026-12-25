@@ -35,6 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.cardBrush
 
 // Модель элемента операции
 data class OperationItem(
@@ -55,40 +58,43 @@ fun TrackingCard(
     modifier: Modifier = Modifier,
     onSeeAllClick: () -> Unit = {}
 ) {
-    val cardBg = Color(0xFF11121C)
-    val cardBorder = Color(0xFF1E2030)
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
+    val currency = AppLocalization.currency
+    val cardBg = colors.cardBg
+    val cardBorder = colors.cardBorder
 
-    // Операции из макета
+    // Операции из макета (цвета адаптируются под Dark / Light / Colorblind Inverse)
     val operations = listOf(
         OperationItem(
             title = "Spotify",
-            status = "RECURRING",
-            statusColor = Color(0xFF03D68C),
-            statusBg = Color(0xFF0F2D27),
-            amount = "-$14.99",
+            status = strings.recurring,
+            statusColor = colors.accentPrimary,
+            statusBg = colors.accentPrimarySurface,
+            amount = currency.formatFromUsd(-14.99),
             icon = Icons.Default.GraphicEq,
-            iconColor = Color(0xFF03D68C),
-            iconBg = Color(0xFF122C24)
+            iconColor = colors.iconTintPrimary,
+            iconBg = colors.iconBgPrimary
         ),
         OperationItem(
             title = "Uber",
-            status = "COMPLETED",
-            statusColor = Color(0xFF9D7BFC),
-            statusBg = Color(0xFF261D3B),
-            amount = "-$23.50",
+            status = strings.completed,
+            statusColor = colors.accentSecondary,
+            statusBg = colors.accentSecondarySurface,
+            amount = currency.formatFromUsd(-23.50),
             icon = Icons.Default.DirectionsCar,
-            iconColor = Color(0xFF9D7BFC),
-            iconBg = Color(0xFF261D3B)
+            iconColor = colors.iconTintSecondary,
+            iconBg = colors.iconBgSecondary
         ),
         OperationItem(
-            title = "Coffee",
-            status = "COMPLETED",
-            statusColor = Color(0xFFE5A073),
-            statusBg = Color(0xFF2E221D),
-            amount = "-$6.80",
+            title = strings.coffee,
+            status = strings.completed,
+            statusColor = colors.accentTertiary,
+            statusBg = colors.accentTertiarySurface,
+            amount = currency.formatFromUsd(-6.80),
             icon = Icons.Default.LocalCafe,
-            iconColor = Color(0xFFE5A073),
-            iconBg = Color(0xFF2E221D)
+            iconColor = colors.iconTintTertiary,
+            iconBg = colors.iconBgTertiary
         )
     )
 
@@ -96,8 +102,8 @@ fun TrackingCard(
         modifier = modifier
             .aspectRatio(0.82f) // Вытянутая пропорция под 3 операции
             .clip(RoundedCornerShape(24.dp))
-            .background(cardBg)
-            .border(width = 1.dp, color = cardBorder, shape = RoundedCornerShape(24.dp))
+            .background(colors.cardBrush())
+            .border(width = colors.cardBorderWidthDp.dp, color = cardBorder, shape = RoundedCornerShape(24.dp))
             .clickable { onSeeAllClick() }
             .padding(14.dp),
         verticalArrangement = Arrangement.SpaceBetween
@@ -109,11 +115,13 @@ fun TrackingCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "ALL OPERATIONS",
-                color = Color(0xFF7A7E8D),
-                fontSize = 11.sp,
+                text = strings.allOperationsUpper,
+                color = colors.textSecondary,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.5.sp
+                letterSpacing = 0.4.sp,
+                maxLines = 1,
+                modifier = Modifier.weight(1f)
             )
             IconButton(
                 onClick = onSeeAllClick,
@@ -121,8 +129,8 @@ fun TrackingCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.ArrowOutward,
-                    contentDescription = "All Operations",
-                    tint = Color(0xFF7A7E8D),
+                    contentDescription = strings.allOperationsTitle,
+                    tint = colors.textSecondary,
                     modifier = Modifier.size(14.dp)
                 )
             }
@@ -171,7 +179,7 @@ private fun OperationRow(item: OperationItem) {
             Column {
                 Text(
                     text = item.title,
-                    color = Color.White,
+                    color = AppTheme.colors.textPrimary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -195,9 +203,10 @@ private fun OperationRow(item: OperationItem) {
         // Сумма операции
         Text(
             text = item.amount,
-            color = Color.White,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold
+            color = AppTheme.colors.textPrimary,
+            fontSize = if (item.amount.length > 8) 10.sp else 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
         )
     }
 }

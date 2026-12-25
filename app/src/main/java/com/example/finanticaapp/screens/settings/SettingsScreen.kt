@@ -1,5 +1,6 @@
 package com.example.finanticaapp.screens.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,17 +32,37 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.components.AppBackground
 import com.example.finanticaapp.components.AppLocales
+import com.example.finanticaapp.components.AppearanceCard
+import com.example.finanticaapp.components.ExportCSV
 import com.example.finanticaapp.components.LocalePickerDialog
 import com.example.finanticaapp.components.PreferencesCard
 import com.example.finanticaapp.components.SettingsUserCard
 import com.example.finanticaapp.components.UserInitials
 import com.example.finanticaapp.naviagtion.safePopBackStack
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.localization.LocalCurrencyLocale
+import com.example.finanticaapp.ui.localization.LocalLanguageLocale
+import com.example.finanticaapp.ui.localization.LocalOnCurrencyChange
+import com.example.finanticaapp.ui.localization.LocalOnLanguageChange
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
+import com.example.finanticaapp.ui.theme.FinanticaAppTheme
+import com.example.finanticaapp.ui.theme.LocalOnThemeModeChange
+import com.example.finanticaapp.ui.theme.LocalThemeMode
 import java.util.Locale
 
 @Composable
 fun SettingsScreen(navController: NavHostController) {
-    var selectedLanguage by remember { mutableStateOf(Locale.US) }
-    var selectedCurrency by remember { mutableStateOf(Locale.US) }
+    val context = LocalContext.current
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
+    val themeMode = LocalThemeMode.current
+    val onThemeModeChange = LocalOnThemeModeChange.current
+
+    val selectedLanguage = LocalLanguageLocale.current
+    val onLanguageChange = LocalOnLanguageChange.current
+    val selectedCurrency = LocalCurrencyLocale.current
+    val onCurrencyChange = LocalOnCurrencyChange.current
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showCurrencyDialog by remember { mutableStateOf(false) }
 
@@ -60,13 +81,13 @@ fun SettingsScreen(navController: NavHostController) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        tint = Color.White
+                        tint = colors.textPrimary
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Settings",
-                    color = Color.White,
+                    text = strings.settingsTitle,
+                    color = colors.textPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -75,16 +96,33 @@ fun SettingsScreen(navController: NavHostController) {
             Spacer(modifier = Modifier.height(22.dp))
 
             SettingsUserCard(
-                initials = UserInitials("MK", "Max K.")
+                initials = UserInitials("MK", "Max K.", subtitle = strings.personalAccount)
             )
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "PREFERENCES",
+                text = strings.appearanceSection,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Gray,
+                color = colors.textSecondary,
+                letterSpacing = 0.5.sp
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            AppearanceCard(
+                selectedMode = themeMode,
+                onModeSelect = onThemeModeChange
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = strings.preferencesSection,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = colors.textSecondary,
                 letterSpacing = 0.5.sp
             )
 
@@ -97,35 +135,45 @@ fun SettingsScreen(navController: NavHostController) {
                 onCurrencyClick = { showCurrencyDialog = true }
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "DATA",
+                text = strings.dataSection,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Gray,
+                color = colors.textSecondary,
                 letterSpacing = 0.5.sp
             )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ExportCSV(
+                onExportClick = {
+                    Toast.makeText(context, strings.exportToastMessage, Toast.LENGTH_SHORT).show()
+                }
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
         }
 
         if (showLanguageDialog) {
             LocalePickerDialog(
-                title = "Choose language",
+                title = strings.chooseLanguage,
                 options = AppLocales.languages,
                 selectedLocale = selectedLanguage,
                 optionLabel = AppLocales::formatLanguageName,
-                onSelect = { selectedLanguage = it },
+                onSelect = onLanguageChange,
                 onDismiss = { showLanguageDialog = false }
             )
         }
 
         if (showCurrencyDialog) {
             LocalePickerDialog(
-                title = "Choose currency",
+                title = strings.chooseCurrency,
                 options = AppLocales.currencies,
                 selectedLocale = selectedCurrency,
-                optionLabel = AppLocales::formatCurrencyFull,
-                onSelect = { selectedCurrency = it },
+                optionLabel = { locale -> AppLocales.formatCurrencyFull(locale, strings) },
+                onSelect = onCurrencyChange,
                 onDismiss = { showCurrencyDialog = false }
             )
         }
@@ -135,5 +183,11 @@ fun SettingsScreen(navController: NavHostController) {
 @Preview(showBackground = true)
 @Composable
 fun SettingsScreenPreview() {
-    SettingsScreen(navController = rememberNavController())
+    var previewMode by remember { mutableStateOf(AppThemeMode.DARK) }
+    FinanticaAppTheme(
+        themeMode = previewMode,
+        onThemeModeChange = { previewMode = it }
+    ) {
+        SettingsScreen(navController = rememberNavController())
+    }
 }

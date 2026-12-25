@@ -27,8 +27,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.text.NumberFormat
-import java.util.Locale
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
 
 data class Budget(
     val available: Double,
@@ -36,50 +37,61 @@ data class Budget(
     val income: Int
 )
 
-private val ExpenseDotColor = Color(0xFFA78BFA)
-private val IncomeDotColor = Color(0xFF5BF59B)
-private val SelectedIconColor = Color(0xFF03D68C)
-private val SelectedPillColor = Color(0xFF0F282A)
-
-private val AvailableMain = Color(0xFFE6FFF4)
-private val AvailableSecondary = Color(0xFF8BEFC0)
-private val AvailableColorBrush = Brush.horizontalGradient(
-    colors = listOf(AvailableMain, AvailableSecondary)
-)
-
 @Composable
 fun BudgetCard(
     budget: Budget,
     modifier: Modifier = Modifier
 ) {
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
+    val currency = AppLocalization.currency
+    val availableFormatted = currency.formatFromUsd(budget.available)
     val cardShape = RoundedCornerShape(24.dp)
+    val amountBrush = Brush.horizontalGradient(
+        colors = listOf(colors.budgetAmountStart, colors.budgetAmountEnd)
+    )
+
+    val budgetCardBrush = if (colors.mode == AppThemeMode.LIGHT) {
+        Brush.linearGradient(
+            colors = listOf(
+                Color(0xFFFFFFFF),
+                Color(0xFFEAFBF4),
+                Color(0xFFD9F5EA)
+            )
+        )
+    } else {
+        Brush.linearGradient(
+            colors = listOf(colors.accentPrimarySurface, colors.accentPrimarySurface)
+        )
+    }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .clip(cardShape)
-            .background(SelectedPillColor)
-            .border(width = 1.dp, color = SelectedIconColor, shape = cardShape)
+            .background(budgetCardBrush)
+            .border(width = colors.cardBorderWidthDp.dp, color = colors.accentPrimaryBorder, shape = cardShape)
             .padding(horizontal = 16.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "AVAILABLE BUDGET",
+            text = strings.availableBudget,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            color = SelectedIconColor,
+            color = colors.accentPrimary,
             letterSpacing = 0.5.sp
         )
 
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = formatBudgetAmount(budget.available),
-            fontSize = 44.sp,
+            text = availableFormatted,
+            fontSize = if (availableFormatted.length > 10) 34.sp else 44.sp,
             fontWeight = FontWeight.ExtraBold,
-            style = TextStyle(brush = AvailableColorBrush),
-            textAlign = TextAlign.Center
+            style = TextStyle(brush = amountBrush),
+            textAlign = TextAlign.Center,
+            maxLines = 1
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -90,13 +102,13 @@ fun BudgetCard(
             horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally)
         ) {
             BudgetMetricItem(
-                dotColor = ExpenseDotColor,
-                label = "Expenses",
+                dotColor = colors.accentSecondary,
+                label = strings.expenses,
                 amount = budget.expenses
             )
             BudgetMetricItem(
-                dotColor = IncomeDotColor,
-                label = "Income",
+                dotColor = colors.accentPrimary,
+                label = strings.income,
                 amount = budget.income
             )
         }
@@ -109,6 +121,8 @@ private fun BudgetMetricItem(
     label: String,
     amount: Int
 ) {
+    val colors = AppTheme.colors
+
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
@@ -119,30 +133,18 @@ private fun BudgetMetricItem(
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = label,
-            color = Color(0xFF8C969E),
+            color = colors.textSecondary,
             fontSize = 13.sp,
             fontWeight = FontWeight.Normal
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-            text = formatWholeCurrency(amount),
-            color = Color.White,
+            text = AppLocalization.currency.formatFromUsd(amount.toDouble(), forceNoDecimals = true),
+            color = colors.textPrimary,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold
         )
     }
-}
-
-private fun formatBudgetAmount(amount: Double): String {
-    val formatter = NumberFormat.getNumberInstance(Locale.US).apply {
-        minimumFractionDigits = 2
-        maximumFractionDigits = 2
-    }
-    return "$${formatter.format(amount)}"
-}
-
-private fun formatWholeCurrency(amount: Int): String {
-    return "$" + NumberFormat.getNumberInstance(Locale.US).format(amount)
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF0F131D)

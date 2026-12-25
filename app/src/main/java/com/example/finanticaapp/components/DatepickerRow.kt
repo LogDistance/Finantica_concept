@@ -30,6 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.cardBrush
 
 enum class AnalyticsPeriod(val label: String) {
     WEEK("W"),
@@ -43,22 +46,18 @@ fun DatepickerRow(
     onPeriodSelected: (AnalyticsPeriod) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
     val periods = AnalyticsPeriod.entries
     val containerShape = RoundedCornerShape(16.dp)
     val pillShape = RoundedCornerShape(12.dp)
-
-    val cardBg = Color(0xFF11121C)
-    val cardBorder = Color(0xFF1E2030)
-    val activePillBg = Color(0xFF1E1D2F)
-    val activeAccent = Color(0xFFA78BFA)
-    val inactiveText = Color(0xFF7A7E8D)
 
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .clip(containerShape)
-            .background(cardBg)
-            .border(1.dp, cardBorder, containerShape)
+            .background(colors.cardBrush())
+            .border(colors.cardBorderWidthDp.dp, colors.cardBorder, containerShape)
             .padding(4.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -76,11 +75,11 @@ fun DatepickerRow(
                 .width(tabWidth)
                 .height(36.dp)
                 .clip(pillShape)
-                .background(activePillBg)
-                .border(1.dp, activeAccent.copy(alpha = 0.45f), pillShape)
+                .background(colors.accentSecondarySurface)
+                .border(1.dp, colors.accentSecondary.copy(alpha = 0.55f), pillShape)
         )
 
-        // Слой 2: кликабельные пункты (Week / Month / Year)
+        // Слой 2: кликабельные пункты (W / M / Y)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -88,7 +87,7 @@ fun DatepickerRow(
             periods.forEach { period ->
                 val isSelected = period == selectedPeriod
                 val textColor by animateColorAsState(
-                    targetValue = if (isSelected) activeAccent else inactiveText,
+                    targetValue = if (isSelected) colors.accentSecondary else colors.textSecondary,
                     animationSpec = tween(durationMillis = 180),
                     label = "datePickerTextColor"
                 )
@@ -101,12 +100,17 @@ fun DatepickerRow(
                         .clip(pillShape)
                         .clickable(
                             interactionSource = interactionSource,
-                            indication = null // Без пиксельного системного ripple
+                            indication = null
                         ) { onPeriodSelected(period) },
                     contentAlignment = Alignment.Center
                 ) {
+                    val periodLabel = when (period) {
+                        AnalyticsPeriod.WEEK -> strings.periodWeekShort
+                        AnalyticsPeriod.MONTH -> strings.periodMonthShort
+                        AnalyticsPeriod.YEAR -> strings.periodYearShort
+                    }
                     Text(
-                        text = period.label,
+                        text = periodLabel,
                         color = textColor,
                         fontSize = 13.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium

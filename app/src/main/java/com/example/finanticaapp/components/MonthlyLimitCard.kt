@@ -25,8 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.text.NumberFormat
-import java.util.Locale
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.cardBrush
 
 data class LimitCardData(
     val availableCash: Int,
@@ -40,18 +41,21 @@ fun MonthlyLimitCard(
     cardLimit: LimitCardData,
     modifier: Modifier = Modifier
 ) {
-    val cardBg = Color(0xFF11121C)
-    val cardBorder = Color(0xFF1E2030)
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
+    val currency = AppLocalization.currency
     val cardShape = RoundedCornerShape(24.dp)
 
     val safeProgress = cardLimit.availablePercentage.coerceIn(0f, 1f)
     val totalLimit = cardLimit.availableCash + cardLimit.spentCash
+    val availableFormatted = currency.formatFromUsd(cardLimit.availableCash.toDouble(), forceNoDecimals = true)
+    val spentFormatted = currency.formatFromUsd(cardLimit.spentCash.toDouble(), forceNoDecimals = true)
+    val totalLimitFormatted = currency.formatFromUsd(totalLimit.toDouble(), forceNoDecimals = true)
 
     val progressBrush = Brush.horizontalGradient(
         colors = listOf(
-            Color(0xFF0091A5),
-            Color(0xFF03D68C),
-            Color(0xFF9570FC)
+            colors.accentSecondary,
+            colors.accentPrimary
         )
     )
 
@@ -59,8 +63,8 @@ fun MonthlyLimitCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(cardBg)
-            .border(1.dp, cardBorder, cardShape)
+            .background(colors.cardBrush())
+            .border(colors.cardBorderWidthDp.dp, colors.cardBorder, cardShape)
             .padding(16.dp)
     ) {
         // 1. Шапка: заголовок и процент остатка
@@ -70,24 +74,24 @@ fun MonthlyLimitCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "MONTHLY LIMIT",
+                text = strings.monthlyLimit,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF7A7E8D),
+                color = colors.textSecondary,
                 letterSpacing = 0.5.sp
             )
 
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF0F2D27))
+                    .background(colors.accentPrimarySurface)
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
                 Text(
-                    text = "${(safeProgress * 100).toInt()}% left",
+                    text = strings.percentLeft((safeProgress * 100).toInt()),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF03D68C)
+                    color = colors.accentPrimary
                 )
             }
         }
@@ -102,23 +106,23 @@ fun MonthlyLimitCard(
         ) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = formatLimitCurrency(cardLimit.availableCash),
-                    color = Color.White,
-                    fontSize = 24.sp,
+                    text = availableFormatted,
+                    color = colors.textPrimary,
+                    fontSize = if (availableFormatted.length > 9) 20.sp else 24.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "available",
-                    color = Color(0xFF7A7E8D),
+                    text = strings.availableWord,
+                    color = colors.textSecondary,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(bottom = 3.dp)
                 )
             }
 
             Text(
-                text = "${formatLimitCurrency(cardLimit.spentCash)} spent",
-                color = Color(0xFFA0A4B8),
+                text = strings.spentSuffix(spentFormatted),
+                color = colors.textSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -132,7 +136,7 @@ fun MonthlyLimitCard(
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF1E2230))
+                .background(colors.trackBg)
         ) {
             Box(
                 modifier = Modifier
@@ -153,22 +157,18 @@ fun MonthlyLimitCard(
         ) {
             Text(
                 text = cardLimit.availableUntilText,
-                color = Color(0xFF7A7E8D),
+                color = colors.textSecondary,
                 fontSize = 11.sp
             )
 
             Text(
-                text = "Limit: ${formatLimitCurrency(totalLimit)}",
-                color = Color(0xFF7A7E8D),
+                text = strings.limitPrefix(totalLimitFormatted),
+                color = colors.textSecondary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium
             )
         }
     }
-}
-
-private fun formatLimitCurrency(amount: Int): String {
-    return "$" + NumberFormat.getNumberInstance(Locale.US).format(amount)
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF0A0A11)
@@ -182,8 +182,8 @@ fun MonthlyLimitCardPreview() {
         MonthlyLimitCard(
             cardLimit = LimitCardData(
                 availableCash = 5000,
-                spentCash = 1400,
-                availablePercentage = 0.73f,
+                spentCash = 1200,
+                availablePercentage = 0.76f,
                 availableUntilText = "Available until 31 Dec"
             )
         )

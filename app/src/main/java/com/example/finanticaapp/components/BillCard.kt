@@ -42,6 +42,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.finanticaapp.R
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.cardBrush
 
 data class BillItem(
     val title: String,
@@ -49,8 +52,8 @@ data class BillItem(
     val amount: String,
     @DrawableRes val iconRes: Int? = null,
     val iconVector: ImageVector? = null,
-    val iconTint: Color,
-    val iconBg: Color,
+    val iconTint: Color? = null,
+    val iconBg: Color? = null,
     val isAutoPay: Boolean = true
 )
 
@@ -60,16 +63,18 @@ fun BillCard(
     onAutoPayToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val cardBg = Color(0xFF11121C)
-    val cardBorder = Color(0xFF1E2030)
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
     val cardShape = RoundedCornerShape(24.dp)
+    val resolvedIconBg = bill.iconBg ?: colors.iconBgSecondary
+    val resolvedIconTint = bill.iconTint ?: colors.iconTintSecondary
 
     // Без жесткого aspectRatio высота подстраивается под контент и ничего не обрезается
     Column(
         modifier = modifier
             .clip(cardShape)
-            .background(cardBg)
-            .border(width = 1.dp, color = cardBorder, shape = cardShape)
+            .background(colors.cardBrush())
+            .border(width = colors.cardBorderWidthDp.dp, color = colors.cardBorder, shape = cardShape)
             .padding(14.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -82,7 +87,7 @@ fun BillCard(
                 modifier = Modifier
                     .size(28.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(bill.iconBg),
+                    .background(resolvedIconBg),
                 contentAlignment = Alignment.Center
             ) {
                 when {
@@ -90,7 +95,7 @@ fun BillCard(
                         Icon(
                             painter = painterResource(bill.iconRes),
                             contentDescription = bill.title,
-                            tint = bill.iconTint,
+                            tint = resolvedIconTint,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -98,7 +103,7 @@ fun BillCard(
                         Icon(
                             imageVector = bill.iconVector,
                             contentDescription = bill.title,
-                            tint = bill.iconTint,
+                            tint = resolvedIconTint,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -109,7 +114,7 @@ fun BillCard(
 
             Text(
                 text = bill.title,
-                color = Color.White,
+                color = colors.textPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -124,7 +129,7 @@ fun BillCard(
 
             Text(
                 text = bill.dueDate,
-                color = Color(0xFF7A7E8D),
+                color = colors.textSecondary,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1
@@ -139,18 +144,18 @@ fun BillCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = bill.amount,
-                    color = Color.White,
-                    fontSize = 18.sp,
+                    color = colors.textPrimary,
+                    fontSize = if (bill.amount.length > 9) 14.sp else 18.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = if (bill.isAutoPay) "Auto-Pay ON" else "Auto-Pay OFF",
-                    color = if (bill.isAutoPay) Color(0xFF03D68C) else Color(0xFF7A7E8D),
+                    text = if (bill.isAutoPay) strings.autoPayOn else strings.autoPayOff,
+                    color = if (bill.isAutoPay) colors.accentPrimary else colors.textSecondary,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -169,8 +174,10 @@ private fun CompactAutoPaySwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
     val trackColor by animateColorAsState(
-        targetValue = if (checked) Color(0xFF03D68C) else Color(0xFF262A3B),
+        targetValue = if (checked) colors.accentPrimary else colors.trackBg,
         label = "billSwitchTrack"
     )
     val thumbOffset by animateDpAsState(

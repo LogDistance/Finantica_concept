@@ -37,16 +37,27 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.finanticaapp.R
 import com.example.finanticaapp.naviagtion.Routes
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
 
 data class UserInfo(
     val userInitials: String,
     val fullName: String
 )
 
-private val avatarGradient = Brush.linearGradient(
+private val darkAvatarGradient = Brush.linearGradient(
     colors = listOf(
         Color(0xFFC4B4FB),
         Color(0xFF7CECC5)
+    ),
+    start = Offset.Zero,
+    end = Offset.Infinite
+)
+
+private val lightFlowzaAvatarGradient = Brush.linearGradient(
+    colors = listOf(
+        Color(0xFF5B52EE),
+        Color(0xFF569AF8)
     ),
     start = Offset.Zero,
     end = Offset.Infinite
@@ -68,7 +79,11 @@ fun UserHeader(
         }
     }
 ) {
+    val colors = AppTheme.colors
+    val isLight = colors.mode == AppThemeMode.LIGHT
     val profileInteraction = remember { MutableInteractionSource() }
+    val headerIconTint = if (isLight) colors.iconTintSecondary else colors.textSecondary
+    val avatarBrush = if (isLight) lightFlowzaAvatarGradient else darkAvatarGradient
 
     Row(
         modifier = modifier
@@ -92,12 +107,12 @@ fun UserHeader(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(avatarGradient),
+                    .background(avatarBrush),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = userInfo.userInitials,
-                    color = Color(0xFF12202B),
+                    color = if (isLight) Color.White else Color(0xFF102042),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -107,7 +122,7 @@ fun UserHeader(
 
             Text(
                 text = userInfo.fullName,
-                color = Color(0xFFF2F3F7),
+                color = colors.textPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -116,30 +131,30 @@ fun UserHeader(
         // Правая часть: Поиск, Уведомления и Настройки
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             HeaderIconButton(onClick = onSearchClick) {
                 Icon(
                     painter = painterResource(R.drawable.search),
                     contentDescription = "Search",
-                    tint = Color(0xFFB4B6BC),
-                    modifier = Modifier.size(22.dp)
+                    tint = headerIconTint,
+                    modifier = Modifier.size(20.dp)
                 )
             }
             HeaderIconButton(onClick = onNotificationClick) {
                 Icon(
                     painter = painterResource(R.drawable.notification_bell),
                     contentDescription = "Notifications",
-                    tint = Color(0xFFB4B6BC),
-                    modifier = Modifier.size(22.dp)
+                    tint = headerIconTint,
+                    modifier = Modifier.size(20.dp)
                 )
             }
             HeaderIconButton(onClick = onSettingsClick) {
                 Icon(
                     painter = painterResource(R.drawable.settings_icon),
                     contentDescription = "Settings",
-                    tint = Color(0xFFB4B6BC),
-                    modifier = Modifier.size(22.dp)
+                    tint = headerIconTint,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -151,6 +166,8 @@ private fun HeaderIconButton(
     onClick: () -> Unit,
     content: @Composable () -> Unit
 ) {
+    val colors = AppTheme.colors
+    val isLight = colors.mode == AppThemeMode.LIGHT
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -158,8 +175,10 @@ private fun HeaderIconButton(
         animationSpec = tween(120),
         label = "headerIconScale"
     )
+    val idleBg = if (isLight) colors.iconBgSecondary else Color.Transparent
+    val pressedBg = if (isLight) Color(0xFF4338CA) else colors.pressOverlay
     val bgColor by animateColorAsState(
-        targetValue = if (isPressed) Color.White.copy(alpha = 0.08f) else Color.Transparent,
+        targetValue = if (isPressed) pressedBg else idleBg,
         animationSpec = tween(120),
         label = "headerIconBg"
     )

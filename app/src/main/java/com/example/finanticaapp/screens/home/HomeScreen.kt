@@ -58,67 +58,102 @@ import com.example.finanticaapp.components.UserHeader
 import com.example.finanticaapp.components.UserInfo
 import com.example.finanticaapp.naviagtion.Routes
 import com.example.finanticaapp.naviagtion.navigateSingleTop
+import com.example.finanticaapp.ui.localization.AppLocalization
+import com.example.finanticaapp.ui.theme.AppTheme
+import com.example.finanticaapp.ui.theme.AppThemeMode
 
 @Composable
 fun HomeScreen(navController: NavHostController) {
+    val colors = AppTheme.colors
+    val strings = AppLocalization.strings
+    val currency = AppLocalization.currency
     var isBalanceVisible by remember { mutableStateOf(true) }
     var selectedCardIndex by remember { mutableIntStateOf(0) }
-    val cards = remember {
-        listOf(
-            CardCredentials(
-                cardHolderName = "Max K.",
-                cardNumber = "* 8842",
-                debitOrCredit = "Platinum debit",
-                bankingName = "aura"
-            ),
-            CardCredentials(
-                cardHolderName = "Max K.",
-                cardNumber = "* 4419",
-                debitOrCredit = "Black credit",
-                bankingName = "aura",
-                gradientColors = listOf(Color(0xFF282545), Color(0xFF1D1F33), Color(0xFF5D3FD3)),
-                textColor = Color.White,
-                networkColor = Color(0xFFC4B5FD)
-            ),
-            CardCredentials(
-                cardHolderName = "Max K.",
-                cardNumber = "* 1094",
-                debitOrCredit = "Virtual savings",
-                bankingName = "aura",
-                gradientColors = listOf(Color(0xFF0D3B36), Color(0xFF0F594F), Color(0xFF03D68C)),
-                textColor = Color.White,
-                networkColor = Color(0xFFB2F0D9)
+    val cards = remember(colors.mode, strings) {
+        if (colors.mode == AppThemeMode.LIGHT) {
+            listOf(
+                CardCredentials(
+                    cardHolderName = "Max K.",
+                    cardNumber = "* 8842",
+                    debitOrCredit = strings.platinumDebit,
+                    bankingName = "aura"
+                ),
+                CardCredentials(
+                    cardHolderName = "Max K.",
+                    cardNumber = "* 4419",
+                    debitOrCredit = strings.midnightIndigo,
+                    bankingName = "aura",
+                    gradientColors = listOf(Color(0xFF1E1B4B), Color(0xFF2D2A6E), Color(0xFF4338CA)),
+                    textColor = Color.White,
+                    networkColor = Color(0xFFC7D2FE)
+                ),
+                CardCredentials(
+                    cardHolderName = "Max K.",
+                    cardNumber = "* 1094",
+                    debitOrCredit = strings.mintSky,
+                    bankingName = "aura",
+                    gradientColors = listOf(Color(0xFF2CC5A3), Color(0xFF4BA8F5), Color(0xFF6B6FF5)),
+                    textColor = Color.White,
+                    networkColor = Color.White.copy(alpha = 0.92f)
+                )
             )
-        )
-    }
-    val bills = remember {
-        mutableStateListOf(
-            BillItem(
-                title = "Rent",
-                dueDate = "NOV 01",
-                amount = "$1,200.00",
-                iconRes = R.drawable.house,
-                iconTint = Color(0xFFB48EFA),
-                iconBg = Color(0xFF261D3B),
-                isAutoPay = true
-            ),
-            BillItem(
-                title = "Wi-Fi",
-                dueDate = "NOV 03",
-                amount = "$55.00",
-                iconVector = Icons.Default.Wifi,
-                iconTint = Color(0xFF03D68C),
-                iconBg = Color(0xFF0F2D27),
-                isAutoPay = false
+        } else {
+            listOf(
+                CardCredentials(
+                    cardHolderName = "Max K.",
+                    cardNumber = "* 8842",
+                    debitOrCredit = strings.platinumDebit,
+                    bankingName = "aura"
+                ),
+                CardCredentials(
+                    cardHolderName = "Max K.",
+                    cardNumber = "* 4419",
+                    debitOrCredit = strings.blackCredit,
+                    bankingName = "aura",
+                    gradientColors = listOf(Color(0xFF282545), Color(0xFF1D1F33), Color(0xFF5D3FD3)),
+                    textColor = Color.White,
+                    networkColor = Color(0xFFC4B5FD)
+                ),
+                CardCredentials(
+                    cardHolderName = "Max K.",
+                    cardNumber = "* 1094",
+                    debitOrCredit = strings.virtualSavings,
+                    bankingName = "aura",
+                    gradientColors = listOf(Color(0xFF0D3B36), Color(0xFF0F594F), Color(0xFF03D68C)),
+                    textColor = Color.White,
+                    networkColor = Color(0xFFB2F0D9)
+                )
             )
-        )
+        }
     }
+    var rentAutoPay by remember { mutableStateOf(true) }
+    var wifiAutoPay by remember { mutableStateOf(false) }
+    val bills = listOf(
+        BillItem(
+            title = strings.rent,
+            dueDate = strings.nov01,
+            amount = currency.formatFromUsd(1200.0),
+            iconRes = R.drawable.house,
+            iconTint = colors.iconTintSecondary,
+            iconBg = colors.iconBgSecondary,
+            isAutoPay = rentAutoPay
+        ),
+        BillItem(
+            title = "Wi-Fi",
+            dueDate = strings.nov03,
+            amount = currency.formatFromUsd(55.0),
+            iconVector = Icons.Default.Wifi,
+            iconTint = colors.iconTintPrimary,
+            iconBg = colors.iconBgPrimary,
+            isAutoPay = wifiAutoPay
+        )
+    )
 
     val balanceGradient = Brush.horizontalGradient(
         colors = listOf(
-            Color(0xFFB191E7),
-            Color(0xFFA1E7D8),
-            Color(0xFF7CECC5)
+            colors.gradientStart,
+            colors.gradientMiddle,
+            colors.gradientEnd
         )
     )
 
@@ -150,10 +185,10 @@ fun HomeScreen(navController: NavHostController) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "TOTAL BALANCE",
+                    text = strings.totalBalance,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.Gray,
+                    color = colors.textSecondary,
                     letterSpacing = 0.5.sp
                 )
 
@@ -182,14 +217,14 @@ fun HomeScreen(navController: NavHostController) {
                     Icon(
                         painter = painterResource(R.drawable.view),
                         contentDescription = "Toggle balance visibility",
-                        tint = Color.Gray,
+                        tint = colors.textSecondary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
             }
 
             Text(
-                text = if (isBalanceVisible) "$12,450.00" else "****",
+                text = if (isBalanceVisible) currency.formatFromUsd(12450.0) else "****",
                 style = TextStyle(brush = balanceGradient),
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
@@ -239,18 +274,18 @@ fun HomeScreen(navController: NavHostController) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "UPCOMING BILLS",
+                    text = strings.upcomingBills,
                     fontSize = 11.sp,
-                    color = Color(0xFF7A7E8D),
+                    color = colors.textSecondary,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.5.sp
                 )
 
                 TextButton(onClick = { navController.navigateSingleTop(Routes.ALL_BILLS) }) {
                     Text(
-                        text = "View All",
+                        text = strings.viewAll,
                         fontSize = 11.sp,
-                        color = Color(0xFF03D28A),
+                        color = colors.accentPrimary,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.5.sp
                     )
@@ -269,7 +304,7 @@ fun HomeScreen(navController: NavHostController) {
                     BillCard(
                         bill = bill,
                         onAutoPayToggle = { enabled ->
-                            bills[index] = bill.copy(isAutoPay = enabled)
+                            if (index == 0) rentAutoPay = enabled else wifiAutoPay = enabled
                         },
                         modifier = Modifier.weight(1f)
                     )
